@@ -86,11 +86,11 @@ schaetzfehler <- function(schaeden, offen, klassen, jahre_pool, start_of_tail, e
    q <- cbind(dz, k); m <- n[q]
    psi <- (z * Cz[q] + A * CA[q] + Cv[cbind(dz, k, k2)] - CC[q]) / m * sqrt(m / pmax(1, m - 1))
    var_zeilen <- sum(psi^2)
-   id <- c(p$Claim_id, offen$Claim_id); W <- 0
+   id <- c(p$Claim_id, offen$Claim_id); W <- rep(0, nrow(offen))
    if (!is.null(spaet)) W <- spaet$anzahl_je_vorlage[match(offen$Claim_id, spaet$Claim_id)] *
       (spaet$bisher[match(offen$Claim_id, spaet$Claim_id)]) + w * be
    W[is.na(W)] <- 0
-   var_schaeden <- sum(rowsum(c(psi, if (length(W) == 1) numeric(nrow(offen)) else W), id)^2)
+   var_schaeden <- sum(rowsum(c(psi, W), id)^2)
 
    besuche <- apply(o, 1:2, sum)[1:D, ]; besuche <- rowsum(besuche, zd)
    r <- list(be = sum(be), be_spaet = sum(W), zahlungen = cf,
@@ -100,7 +100,7 @@ schaetzfehler <- function(schaeden, offen, klassen, jahre_pool, start_of_tail, e
              pools = data.frame(jahr = rep(1:st, K), klasse = rep(0:(K - 1), each = st), zeilen = c(n), besuche = c(besuche)))
    r$anteil_leer <- sum(besuche[-1, ][leer[-1, ]]) / sum(besuche)
    r$anteil_duenn <- sum(besuche[-1, ][n[-1, ] < 5]) / sum(besuche)
-   if (einzeln) { r$einzel <- data.frame(Claim_id = offen$Claim_id, be = be, var = va); r$einfluss <- tapply(c(psi, if (length(W) == 1) numeric(nrow(offen)) else W), id, sum) }
+   if (einzeln) { r$einzel <- data.frame(Claim_id = offen$Claim_id, be = be, var = va); r$einfluss <- tapply(c(psi, W), id, sum) }
    r
 }
 

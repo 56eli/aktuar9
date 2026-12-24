@@ -16,6 +16,17 @@ e <- schaetzfehler(z, o, 1, 0, 3, 4, eins)
 ok(nah(e$be, 2 * (5 + 6 + 3) + 9), "von Hand: Best Estimate 37"); ok(nah(e$var_zufall, 2 * 25 + 3 * (4 + 1)), "von Hand: Zufallsvarianz 65")
 # Jahr 2: zwei Züge, Mittel aus 2 Zeilen mit Stichprobenvarianz 50; Jahr 3 und 4: 3 * 1,5 Züge aus Zeilen mit Stichprobenvarianz 8
 ok(nah(e$var_schaetz, 2^2 * 50 / 2 + 4.5^2 * 8 / 2), "von Hand: Schätzvarianz 181")
+# dieselben Zeilen, aber zwei Schäden mit je zwei Zeilen: die Einflüsse eines Schadens addieren sich vor dem Quadrieren, (10 + 9)^2
+z2 <- z; z2$Claim_id <- c("a", "b", "a", "b"); e <- schaetzfehler(z2, o, 1, 0, 3, 4, eins)
+ok(nah(e$var_schaetz, 361) && nah(e$var_schaetz_zeilen, 181), "von Hand: Schätzvarianz je Schaden 361, je Zeile 181")
+# Jahr 2 ohne Poolzeilen: keine Zahlung, gleiche Klasse, danach Jahr 3 und 4 wie oben
+ok(nah(schaetzfehler(z[3:4, ], o[1, ], 1, 0, 3, 4, eins)$be, 6 + 3), "von Hand: leerer Pool zahlt nichts und behält die Klasse")
+# ein einziger offener Schaden, zugleich Vorlage eines Spätschadens (Betrag 14): 2^2 * 50 / 2 + 3^2 * 8 / 2 + 14^2
+sp <- list(Claim_id = "x", anzahl_je_vorlage = 1, gewicht = 1, bisher = 0, zeilen = data.frame(Claim_id = "x", anzahl = 1, f = 1, b = 0))
+e <- schaetzfehler(z, o[1, ], 1, 0, 3, 4, eins, spaet = sp); ok(nah(e$var_schaetz, 332) && nah(e$be_spaet, 14), "von Hand: ein offener Schaden mit Spätschaden 332")
+# Sonderschäden: eigener Wert, Median der Klasse (Alter 4 zahlt nichts mehr; Alter 1 bis 3: sqrt(30)/14, sqrt(5)/9, 1/3), Klasse ohne Pool: 1
+s <- sonder_vk(z, data.frame(Claim_id = c("p", "q", "r"), Exit_reserve_class = c(1, 1, 0), Dev_year_since_large = c(1, 4, 1)), 1, 0, 3, 4, eins)
+ok(all(nah(s$vk, c(sqrt(30) / 14, 1 / 3, 1))) && identical(s$ersatz, c(FALSE, TRUE, TRUE)), "von Hand: Variationskoeffizient der Sonderschäden")
 
 # 3. Kette mit Übergängen gegen eigene Simulation und Bootstrap ganzer Schäden
 set.seed(3); n <- 1500; zl <- do.call(rbind, lapply(1:n, function(i) { k <- sample(1:2, 1); r <- NULL
