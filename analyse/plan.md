@@ -63,3 +63,12 @@ Sonst entfällt die Empfehlung.
 **24.12.2026, 10:44 UTC, nach der Hauptsimulation, nachträglich.** `mack` enthält keine Inflation und war damit ein schwacher Gegner. Dazu kommt
 `mack_inflation`: derselbe Variationskoeffizient, quadratisch dazu der Baustein Inflation. Gleiche Bestände, gleiche Regel. Weil die
 Ergebnisse der anderen Verfahren schon bekannt waren, ist das eine Zusatzauswertung und kein vorab geplanter Vergleich.
+
+**24.12.2026, 17:50 UTC, Runde 1 (`pruefung/befund1.md`), vor den neuen Ergebnissen der künstlichen Bestände.** Regeln, Welten, Seeds und Maße bleiben.
+
+- Spätschäden zahlen in Formelweg und Simulationsweg nach ihrem eigenen, späteren Zahlungsstrom statt nach dem der bekannten Schäden.
+  Beide Simulationen laufen deshalb neu; die Ergebnisse oben und im Paper werden ersetzt.
+- Die Auswertung ohne die zehn einflussreichsten Bestände entfällt. Sie lässt gerade die Überschreitungen weg und benachteiligt damit
+  auch das richtige Quantil (`pruefung/befund1/p6.R`).
+- Neue Einstellung „Ende 38“ bei den Strukturfehlern, weil „Ende 40“ an einer einzigen Zahlung hängt.
+- „1960 bis 2020“ bei den Inflationsannahmen startet beim letzten bekannten Wert (2023) statt beim Wert von 2020.

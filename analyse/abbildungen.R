@@ -8,7 +8,7 @@ sp <- function(n, p, h) ggsave(paste0("paper/abb/", n, ".pdf"), p, width = 6.3, 
 b <- lies("bausteine"); nam <- c(zufall_bekannt = "Zufall, bekannte Großschäden", zufall_spaet = "Zufall, Spätschäden", sonder = "Sonderschäden", basis = "Basisschäden", schaetz = "Schätzfehler Großschäden", inflation = "Inflation, alle Teile", gesamt = "gesamt (Wurzel der Quadratsumme)")
 b$n <- factor(b$baustein, rev(names(nam)), rev(nam)); b$art <- ifelse(b$baustein == "gesamt", "g", ifelse(grepl("zufall", b$baustein), "s", "n"))
 sp("abb1", ggplot(b, aes(sd, n, fill = art)) + geom_col(width = .65) + geom_text(aes(label = komma(sprintf("%.1f", sd))), hjust = -.2, size = 2.8, colour = ink) + scale_fill_manual(values = c(g = ink, s = blau, n = rot), guide = "none") +
-   scale_x_continuous(limits = c(0, 29)) + labs(x = "Standardabweichung in Mio.", y = NULL) + th + theme(panel.grid.major.y = element_blank()), 2.2)
+   scale_x_continuous(limits = c(0, 30)) + labs(x = "Standardabweichung in Mio.", y = NULL) + th + theme(panel.grid.major.y = element_blank()), 2.2)
 # 2 Überschreitungen in den künstlichen Beständen
 u <- lies("sim_haupt"); m <- c(sicr = "nur sicr", teile = "+ Sonder und Basis", teile_schaetz = "+ Schätzfehler", formel = "+ Inflation (Formelweg)", mack = "Mack auf alles")
 u <- u[u$verfahren %in% names(m), ]; u$v <- factor(u$verfahren, rev(names(m)), rev(m)); u$w <- factor(u$welt, unique(u$welt)); z <- rbind(data.frame(u[c("v", "w")], y = u$ueber_95, q = "95-%-Quantil"), data.frame(u[c("v", "w")], y = u$ueber_995, q = "99,5-%-Quantil"))

@@ -10,8 +10,8 @@ F <- sapply(Q, function(q) x$be * exp(qnorm(q) * sqrt(v) - v / 2)); S <- as.matr
 pin <- function(z) sapply(1:4, function(j) (wahr - z[, j]) * (Q[j] - (wahr < z[, j]))); pF <- pin(F); pS <- pin(S)
 u <- do.call(rbind, lapply(intersect(welten, x$welt), function(k) { i <- x$welt == k
    do.call(rbind, lapply(list(`99 und 99,5` = 3:4, `alle vier` = 1:4), function(j) {
-      a <- rowMeans(pF[i, j]); d <- rowMeans(pS[i, j]) - a; o <- order(-abs(d))[1:10]; m <- 100 * mean(d) / mean(a); t <- mean(d) / sd(d) * sqrt(sum(i))
-      data.frame(welt = k, mass = if (length(j) == 2) "99 und 99,5" else "alle vier", n = sum(i), mehr_als_formel = m, t = t, mehr_ohne_top10 = 100 * mean(d[-o]) / mean(a[-o]),
+      a <- rowMeans(pF[i, j]); d <- rowMeans(pS[i, j]) - a; m <- 100 * mean(d) / mean(a); t <- mean(d) / sd(d) * sqrt(sum(i))
+      data.frame(welt = k, mass = if (length(j) == 2) "99 und 99,5" else "alle vier", n = sum(i), mehr_als_formel = m, t = t,
          urteil = if (m <= -5 && t <= -2) "Simulation besser" else if (m >= 5 && t >= 2) "Simulation schlechter" else "offen",
          formel_99 = 100 * mean(wahr[i] > F[i, 3]), weg_99 = 100 * mean(wahr[i] > S[i, 3]), formel_995 = 100 * mean(wahr[i] > F[i, 4]), weg_995 = 100 * mean(wahr[i] > S[i, 4]), q995_verhaeltnis = mean(S[i, 4]) / mean(F[i, 4])) })) }))
 h <- u[u$mass == "99 und 99,5", ]; cat("Empfehlung nach Plan:", any(h$urteil == "Simulation besser") && !any(h$urteil == "Simulation schlechter"), "\n")
