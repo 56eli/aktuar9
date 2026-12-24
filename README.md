@@ -6,6 +6,15 @@
 
 ([aktuar3#83](https://github.com/56eli/aktuar3/issues/83))
 
+**Paper:** [paper/reserverisiko.pdf](paper/reserverisiko.pdf), die erste Seite beantwortet die Frage.
+
+## Antwort in Kürze
+
+- **Überleiten:** nicht Quantile addieren, sondern Varianzen. Aus sicr kommt die Standardabweichung, die übrigen Bausteine kommen quadratisch dazu, am Ende steht ein Lognormalquantil um den gesamten Best Estimate. In den Beispieldaten von sicr werden aus 12 Mio. Risiko bei 95 % rund 45 Mio.
+- **Sonderschäden:** Best Estimate mal Variationskoeffizient eines Großschadens gleicher Klasse und gleichen Alters. **Basisschäden:** Standardfehler nach Mack.
+- **Was fehlt:** im Beispiel vor allem die Inflation (64 % der Varianz, trifft alle Teile zugleich) und der Schätzfehler der Pools (15 %, größer als der Zufall, den sicr zeigt).
+- **Funktion:** `large_claims_error()` in `R/sicr_anbindung.R` berechnet den Schätzfehler ohne Simulation. Ein falsches Modell erkennt sie nicht; dafür stehen Szenarien im Paper.
+
 ## Benutzen
 
 sicr bleibt unverändert. Der Test führt genau diesen Code aus.
@@ -38,3 +47,39 @@ sd <- c(zufall = sqrt(g$sd_zufall_bekannt^2 + g$sd_zufall_spaet^2) / 1e6, schaet
         sonder = .65 * 22.8 / sqrt(5), basis = vk_basis * 37.8, inflation = inflation_sd(strom, infl$phi, infl$sigma, infl$se_mu))
 ergebnis <- reserverisiko_formel(sum(be), sd)                      # $quantile: Quantil und Abstand zum Best Estimate
 ```
+
+Das Beispiel ist vereinfacht und kommt deshalb bei 95 % auf 47,4 statt 45,1 Mio. wie im Paper (`analyse/beispiel.R`).
+
+**In sicr übernehmen:** `R/schaetzfehler.R` und `R/sicr_anbindung.R` nach `R/` kopieren und `large_claims_error()` exportieren. Neue Pakete sind nicht nötig, bestehende Funktionen bleiben unverändert.
+
+## Nachrechnen
+
+Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss installiert sein, für die Abbildungen auch ggplot2.
+
+| Skript | Inhalt | Dauer |
+|---|---|---|
+| `tests/test_reserverisiko.R` | Handrechnungen, Mack-Beispiel, Vergleich mit sicr, README-Beispiel | 3 Minuten |
+| `analyse/serie.R <teil>`, Teil 1 bis 40 | 2000 Läufe des unveränderten sicr | 25 Minuten |
+| `analyse/bootstrap.R 1000` | Schätzfehler: Bootstrap ganzer Schäden | 7 Minuten |
+| `analyse/basis_sonder.R` | Basis- und Sonderschäden im Beispiel | Sekunden |
+| `analyse/beispiel.R` | Bausteine, Quantile, beide Wege | Sekunden |
+| `analyse/rueckvergleich.R`, `analyse/varianten.R`, `analyse/zusatz.R` | Rückvergleich, andere Einstellungen, Nebenrechnungen | Sekunden bis Minuten |
+| `sh analyse/sim_alle.sh` | künstliche Bestände, 6 Welten mal 1000, nach `analyse/plan.md` | etwa 1 Stunde |
+| `analyse/auswertung.R`, `analyse/abbildungen.R`, `analyse/tabellen.R` | Auswertung, Abbildungen, Tabellen | Sekunden |
+
+`analyse/daten.R` und `analyse/welten.R` werden von den anderen Skripten geladen. Das PDF baut `.github/workflows/paper.yml`.
+
+## Verlauf
+
+| Runde | Was dazukam | Was falsch oder zu stark war |
+|---|---|---|
+| 0 | erste Fassung | – |
+
+## Offen
+
+- Einjahressicht (Solvency II) und Netto nach Rückversicherung.
+- Schadeninflation über dem Index.
+- Simulationsweg in den künstlichen Beständen; dort ist nur der Formelweg geprüft.
+- Eine fachliche Prüfung durch einen Aktuar.
+
+Text und Code stammen von Claude (KI). Die Quellen stehen im Paper.
