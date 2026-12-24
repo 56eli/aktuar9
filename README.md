@@ -13,7 +13,8 @@
 - **Überleiten:** nicht Quantile addieren, sondern Varianzen. Aus sicr kommt die Standardabweichung, die übrigen Bausteine kommen quadratisch dazu, am Ende steht ein Lognormalquantil um den gesamten Best Estimate. In den Beispieldaten von sicr werden aus 12 Mio. Risiko bei 95 % rund 45 Mio.
 - **Sonderschäden:** Best Estimate mal Variationskoeffizient eines Großschadens gleicher Klasse und gleichen Alters. **Basisschäden:** Standardfehler nach Mack.
 - **Was fehlt:** im Beispiel vor allem die Inflation (64 % der Varianz, trifft alle Teile zugleich) und der Schätzfehler der Pools (15 %, größer als der Zufall, den sicr zeigt).
-- **Wie gut:** in künstlichen Beständen wird das 95-%-Quantil in vier von sechs Welten zu 5,5 bis 8,3 % überschritten (Soll 5; sicr allein 21 bis 31 %), bei überwiegend Basisschäden zu 10,5 %, bei unerkannter Schadeninflation zu 35 %.
+- **Wie gut:** in künstlichen Beständen wird das 95-%-Quantil in vier von sechs Welten zu 5,5 bis 8,3 % überschritten (Soll 5; sicr allein 21 bis 31 %), bei überwiegend Basisschäden zu 10,5 %, bei unerkannter Schadeninflation zu 35 %. Der Schätzfehler verbessert die Quantile nur in einer von sechs Welten um mehr als die vorab festgelegten 5 %.
+- **Einfacher, fast so gut:** Macks Variationskoeffizient aus allen Zahlungen, dazu der Baustein Inflation, hat in vier von sechs Welten höchstens 5 % mehr Verlust.
 - **Funktion:** `large_claims_error()` in `R/sicr_anbindung.R` berechnet den Schätzfehler ohne Simulation. Ein falsches Modell erkennt sie nicht; dafür stehen Szenarien im Paper.
 
 ## Benutzen
@@ -66,6 +67,7 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 | `analyse/beispiel.R` | Bausteine, Quantile, beide Wege | Sekunden |
 | `analyse/rueckvergleich.R`, `analyse/varianten.R`, `analyse/zusatz.R` | Rückvergleich, andere Einstellungen, Nebenrechnungen | Sekunden bis Minuten |
 | `sh analyse/sim_alle.sh` | künstliche Bestände, 6 Welten mal 1000, nach `analyse/plan.md` | etwa 1 Stunde |
+| `sh analyse/sim_weg_alle.sh`, dann `analyse/auswertung_weg.R` | Simulationsweg in denselben Beständen | 1 bis 2 Stunden |
 | `analyse/auswertung.R`, `analyse/abbildungen.R`, `analyse/tabellen.R` | Auswertung, Abbildungen, Tabellen | Sekunden |
 
 `analyse/daten.R` und `analyse/welten.R` werden von den anderen Skripten geladen. Das PDF baut `.github/workflows/paper.yml`.
@@ -76,6 +78,7 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 |---|---|---|
 | 0 | erste Fassung | – |
 | Durchsicht | Tests für Schadenebene, leeren Pool und Sonderschäden; Grenze zum Inflationsmodell | Schätzfehler mit Spätschäden war bei genau einem offenen Schaden zu klein; keine Zahl im Paper betroffen |
+| vor Runde 1 | Seite 1 gekürzt, gescheiterte Vermutungen benannt, Mack mit Inflation als Gegner, Simulationsweg in den künstlichen Beständen | Seite 1 verschwieg, dass der Schätzfehler die eigene Schwelle meist verfehlt; Mack ohne Inflation war ein zu schwacher Gegner |
 
 ## Offen
 

@@ -4,7 +4,8 @@ Q <- c(.9, .95, .99, .995); welten <- c("kette", "klein", "ruhig", "stetig", "ba
 x$be <- with(x, be_bekannt + be_spaet + be_sonder + be_basis); x$wahr <- with(x, wahr_bekannt + wahr_spaet + wahr_sonder + wahr_basis); x$fehler <- x$wahr - x$be
 q2 <- function(...) sqrt(Reduce(`+`, lapply(list(...), `^`, 2)))
 S <- with(x, list(sicr = q2(sd_bekannt, sd_spaet), teile = q2(sd_bekannt, sd_spaet, sd_sonder, sd_basis), teile_schaetz = q2(sd_bekannt, sd_spaet, sd_sonder, sd_basis, sd_schaetz),
-   teile_inflation = q2(sd_bekannt, sd_spaet, sd_sonder, sd_basis, sd_inflation), formel = q2(sd_bekannt, sd_spaet, sd_sonder, sd_basis, sd_schaetz, sd_inflation), mack = sd_mack_gesamt / be_mack_gesamt * be))
+   teile_inflation = q2(sd_bekannt, sd_spaet, sd_sonder, sd_basis, sd_inflation), formel = q2(sd_bekannt, sd_spaet, sd_sonder, sd_basis, sd_schaetz, sd_inflation), mack = sd_mack_gesamt / be_mack_gesamt * be,
+   mack_inflation = q2(sd_mack_gesamt / be_mack_gesamt * be, sd_inflation)))   # nachträglich, siehe plan.md
 stopifnot(!anyNA(unlist(S)))
 quant <- function(s, q) { v <- log(1 + (s / x$be)^2); x$be * exp(qnorm(q) * sqrt(v) - v / 2) }
 pin <- lapply(S, function(s) rowMeans(sapply(Q, function(q) { z <- quant(s, q); (x$wahr - z) * (q - (x$wahr < z)) })))

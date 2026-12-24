@@ -10,6 +10,17 @@ Auswertung. Danach geändert: Sonderschäden mit leerem Pool bekommen einen Ersa
    Best Estimate als Mittelwert) wird das 95-%- und das 99-%-Quantil ungefähr so oft überschritten, wie es soll.
 3. Ohne Schätzfehler oder ohne Inflation reicht es nicht.
 
+**Ergebnis** (nach der Hauptsimulation eingetragen, Zahlen aus `sim_haupt.csv`):
+
+| Vermutung | Ergebnis |
+|---|---|
+| 1 | eingetreten, in jeder Welt |
+| 2 | nur in `kette` eingetreten (5,5 und 1,4 %); in `ruhig` und `stetig` etwas zu oft überschritten (6,5 bis 6,6 und 1,8 bis 2,0 %); in `klein` (8,3 und 2,5 %), `basis` (10,5 und 3,8 %) und `schub` (34,7 und 16,1 %) gescheitert |
+| 3, Inflation | eingetreten: ohne sie 5 bis 81 % mehr Verlust in allen fünf Welten mit Inflationsschwankung |
+| 3, Schätzfehler | gescheitert: die Schwelle von 5 % wird nur in `schub` erreicht (11 %), sonst −1 bis 3 % |
+| `basis`: `mack` genügt | gescheitert: 54 % mehr Verlust als der Formelweg |
+| `schub`: alle versagen | eingetreten |
+
 ## Verfahren
 
 | Kürzel | Standardabweichung der Gesamtreserve |
@@ -47,3 +58,7 @@ Simulationsweg ab 99 %, geprüft war er nur am Beispiel. Er läuft jetzt in dens
 Maß: Quantilsverlust, Mittel über 99 und 99,5 %, gepaart gegen den Formelweg; daneben das Hauptmaß über alle vier Quantile. Regel wie oben
 (5 % und 2 Standardfehler). Empfohlen wird er nur, wenn er danach in mindestens einer Welt besser und in keiner schlechter ist.
 Sonst entfällt die Empfehlung.
+
+**24.12.2026, 10:44 UTC, nach der Hauptsimulation, nachträglich.** `mack` enthält keine Inflation und war damit ein schwacher Gegner. Dazu kommt
+`mack_inflation`: derselbe Variationskoeffizient, quadratisch dazu der Baustein Inflation. Gleiche Bestände, gleiche Regel. Weil die
+Ergebnisse der anderen Verfahren schon bekannt waren, ist das eine Zusatzauswertung und kein vorab geplanter Vergleich.
