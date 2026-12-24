@@ -44,10 +44,10 @@ Basisschäden 37,2 plus Renten 0,6. Fünf Sonderschäden mit 80 % der Einzelfall
 - [x] 0 Auftrag, Quellen
 - [x] 1 Theorie mit Beweisen
 - [x] 2 Funktionen und Tests
-- [ ] 3 Plan, dann Simulation in künstlichen Welten
+- [x] 3 Plan, dann Simulation in künstlichen Welten
 - [x] 4 Beispieldaten und Rückvergleich
-- [ ] 5 Paper, README
+- [x] 5 Paper, README
 - [ ] 6 Drei Prüfrunden
 - [ ] 7 Draft-PR
 
-Nächster Schritt: Hauptsimulation zu Ende (`sh analyse/sim_alle.sh` setzt fort), dann `auswertung.R`, `abbildungen.R`, `tabellen.R`, Simulationstext im Paper, Prüfrunden. PR: #1.
+Nächster Schritt: drei Prüfrunden nacheinander, je ein frischer Prüfer; danach PDF aus der CI übernehmen, Text von PR #1.

@@ -13,6 +13,7 @@
 - **Überleiten:** nicht Quantile addieren, sondern Varianzen. Aus sicr kommt die Standardabweichung, die übrigen Bausteine kommen quadratisch dazu, am Ende steht ein Lognormalquantil um den gesamten Best Estimate. In den Beispieldaten von sicr werden aus 12 Mio. Risiko bei 95 % rund 45 Mio.
 - **Sonderschäden:** Best Estimate mal Variationskoeffizient eines Großschadens gleicher Klasse und gleichen Alters. **Basisschäden:** Standardfehler nach Mack.
 - **Was fehlt:** im Beispiel vor allem die Inflation (64 % der Varianz, trifft alle Teile zugleich) und der Schätzfehler der Pools (15 %, größer als der Zufall, den sicr zeigt).
+- **Wie gut:** in künstlichen Beständen wird das 95-%-Quantil in vier von sechs Welten zu 5,5 bis 8,3 % überschritten (Soll 5; sicr allein 21 bis 31 %), bei überwiegend Basisschäden zu 10,5 %, bei unerkannter Schadeninflation zu 35 %.
 - **Funktion:** `large_claims_error()` in `R/sicr_anbindung.R` berechnet den Schätzfehler ohne Simulation. Ein falsches Modell erkennt sie nicht; dafür stehen Szenarien im Paper.
 
 ## Benutzen
