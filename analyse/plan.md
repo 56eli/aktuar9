@@ -37,3 +37,13 @@ Stichtage 1998 bis 2022, bekannte Großschäden, Zahlungen des nächsten Jahres 
 Daten nur bis zum Stichtag. Maß: Fehler geteilt durch vorhergesagte Standardabweichung, mit und ohne Schätzfehler.
 
 ## Änderungen
+
+**24.12.2026, 10:40 UTC, nach der Hauptsimulation, vor dem Lauf des Simulationswegs.** Grund: Das Paper empfahl den
+Simulationsweg ab 99 %, geprüft war er nur am Beispiel. Er läuft jetzt in denselben Beständen (gleiche Welten und Seeds, `analyse/sim_weg.R`):
+500 Läufe der Großschäden aus den geschätzten Pools wie in sicr, dann `reserverisiko()` mit 10 000 Läufen, Mittel auf den Best Estimate gesetzt.
+
+4. Vermutung: Der Simulationsweg ist bei 99 und 99,5 % besser als der Formelweg.
+
+Maß: Quantilsverlust, Mittel über 99 und 99,5 %, gepaart gegen den Formelweg; daneben das Hauptmaß über alle vier Quantile. Regel wie oben
+(5 % und 2 Standardfehler). Empfohlen wird er nur, wenn er danach in mindestens einer Welt besser und in keiner schlechter ist.
+Sonst entfällt die Empfehlung.
