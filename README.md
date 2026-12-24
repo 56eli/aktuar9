@@ -33,24 +33,29 @@ ohne <- ecd[!ecd$Claim_id %in% sonder, ]
 liste <- generate_claims_list(ohne, 1989, 2023)
 history <- generate_history_per_claim(ohne, "Cl_payment_cal", 1989, 2023) + generate_history_per_claim(ohne, "An_payment_cal", 1989, 2023)
 
+# Planindex: läuft vom letzten Wert zum langfristigen Mittel zurück. Der Baustein Inflation gilt nur um diesen Plan herum
+infl <- index_modell(indices_xmpl$Index_gross[indices_xmpl$Calendar_year <= 2023])
+plan <- index_plan(infl, 250); zukunft <- indices_xmpl$Calendar_year > 2023
+indices <- indices_xmpl; indices$Index_gross[zukunft] <- plan
+indices$Transition_factor[zukunft] <- indices$Transition_factor[indices$Calendar_year == 2023] * cumprod(1 + plan)
+
 # Großschäden: Best Estimate, Zufall, Schätzfehler (unter 1 s, ohne Simulation)
-g <- large_claims_error(ecd, liste, 2023, klassen, 2014:2023, 17, 50, indices_xmpl, history, exposure_xmpl,
+g <- large_claims_error(ecd, liste, 2023, klassen, 2014:2023, 17, 50, indices, history, exposure_xmpl,
    pool_of_annuities_xmpl, active_annuities_xmpl, age_shift_xmpl, mortality_xmpl)
 
-# Basisschäden: Variationskoeffizient nach Mack, hier zur Kürze aus dem Dreieck aller Zahlungen (Basisschäden allein: analyse/basis_sonder.R)
-m <- mack(cal_year2dev_year(inc2cum(all_claims_paid_xmpl)))
-vk_basis <- m$gesamt[["se"]] / m$gesamt[["reserve"]]
+# Basisschäden: Mack auf dem indexbereinigten Dreieck, hier zur Kürze aus allen Zahlungen (Basisschäden allein: analyse/niveau.R)
+stand <- indices$Transition_factor[indices$Calendar_year %in% 1989:2023]
+m <- mack_index(cal_year2dev_year(all_claims_paid_xmpl), stand, plan)
 
-# Zusammenführen, Beträge in Mio.; 22,8 und 37,8 sind die Best Estimates der Sonder- und Basisschäden aus der Vignette
-be <- c(gross = (g$be_bekannt + g$be_spaet) / 1e6, sonder = 22.8, basis = 37.8)
-infl <- index_modell(indices_xmpl$Index_gross[indices_xmpl$Calendar_year <= 2023])
+# Zusammenführen, Beträge in Mio.; 25,1 und 40,2 sind die Best Estimates der Sonder- und Basisschäden mit diesem Plan (analyse/niveau.R)
+be <- c(gross = (g$be_bekannt + g$be_spaet) / 1e6, sonder = 25.1, basis = 40.2)
 strom <- g$zahlungen / 1e6 * sum(be) / be[["gross"]]               # vereinfacht: alle Teile zahlen im Muster der Großschäden
 sd <- c(zufall = sqrt(g$sd_zufall_bekannt^2 + g$sd_zufall_spaet^2) / 1e6, schaetz = g$sd_schaetz / 1e6,
-        sonder = .65 * 22.8 / sqrt(5), basis = vk_basis * 37.8, inflation = inflation_sd(strom, infl$phi, infl$sigma, infl$se_mu))
+        sonder = .65 * 25.1 / sqrt(5), basis = m$se / m$reserve * 40.2, inflation = inflation_sd(strom, infl$phi, infl$sigma, infl$se_mu))
 ergebnis <- reserverisiko_formel(sum(be), sd)                      # $quantile: Quantil und Abstand zum Best Estimate
 ```
 
-Das Beispiel ist vereinfacht und kommt deshalb bei 95 % auf 50,1 statt 46,8 Mio. wie im Paper (`analyse/beispiel.R`).
+Das Beispiel ist vereinfacht und kommt deshalb bei 95 % auf 56,2 statt 52,8 Mio. über dem Best Estimate von 194,1 Mio. (`analyse/niveau.R`).
 
 **In sicr übernehmen:** `R/schaetzfehler.R` und `R/sicr_anbindung.R` nach `R/` kopieren und `large_claims_error()` exportieren. Neue Pakete sind nicht nötig, bestehende Funktionen bleiben unverändert.
 

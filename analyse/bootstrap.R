@@ -10,7 +10,7 @@ x <- t(vapply(1:B, function(b) {
    m <- tabulate(sample.int(length(ids), replace = TRUE), length(ids)); names(m) <- ids
    i <- unlist(zeilen[rep(seq_along(ids), m)], use.names = FALSE)
    # die Anzahl der Spätschäden ist linear in den Vielfachheiten der Vorlagen
-   sp <- sp0; k <- m[as.character(sp$Claim_id)]; sp$anzahl_je_vorlage <- c(sp$anzahl_je_vorlage * k); sp$gewicht <- c(sp$gewicht * k)
+   sp <- sp0; k <- m[as.character(sp$Claim_id)]; sp$anzahl_je_vorlage <- c(sp$anzahl_je_vorlage * k)
    f(p[i, ], sp) }, numeric(3)))
 schreibe(data.frame(stichprobe = 0:B, rbind(orig, x)) |> setNames(c("stichprobe", "bekannt", "spaet", "schaetzfehler")), "bootstrap.csv")
 g0 <- rowSums(x[, 1:2]); cat("Bootstrap", sd(g0) / 1e6, "+-", sd(g0) / sqrt(2 * B) / 1e6, " analytisch", orig[3] / 1e6, " Mittel", mean(g0) / 1e6, "statt", sum(orig[1:2]) / 1e6, "\n")

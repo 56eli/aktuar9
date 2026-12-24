@@ -91,3 +91,7 @@ Vermutungen 5 bis 7 stammen aus der Prüfung an 500 anderen Beständen je Welt (
 5. Vermutung: `formel` ist in `basis` besser als `basis_nominal` und in keiner Welt schlechter.
 6. Vermutung: `flach` ist schlechter, wenn der letzte Wert deutlich über dem Mittel liegt.
 7. Vermutung: `gemeinsam10` ist in `kalender` besser, schlägt aber den pauschalen Aufschlag nicht.
+
+**24.12.2026, 23:33 UTC, Runde 2, vor den neuen Ergebnissen.** Beim Umbau gefunden: Spätschäden waren mit einem einzigen Faktor umindiziert, der nur bei gleichbleibender
+Inflation stimmt. Mit dem Plan nach dem Modell war ihr Best Estimate im Beispiel dadurch 0,7 Mio. zu hoch. Jetzt zählt der Index jedes Zahlungsjahrs. Ein begonnener Lauf
+mit dem alten Stand (4 von 80 Blöcken) wurde abgebrochen und gelöscht, ohne ihn auszuwerten. Der Vergleich mit dem Simulationsweg bleibt auf dem Stand von Runde 1 (`teile/runde1_*`).

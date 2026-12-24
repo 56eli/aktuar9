@@ -8,6 +8,13 @@ TA<-matrix(c(357848,766940,610542,482940,527326,574398,146342,139950,227229,6794
 m <- mack(t(apply(TA, 1, cumsum)))$gesamt
 ok(round(m[["reserve"]] / 1e3) == 18681 && round(m[["se"]] / 1e3) == 2447, "Mack: Taylor/Ashe")
 
+# 1b. Mack mit Planindex. Dreieck ohne Schwankung: real zahlt jedes Anfalljahr im 1. bis 3. Jahr 100, 50, 25; vergangene Inflation 10 %, Plan 2 und 4 %
+# künftige reale Zahlungen: Jahr 1: 25 + 50, Jahr 2: 25, also 75 * 1,02 + 25 * 1,02 * 1,04
+real <- matrix(rep(c(100, 50, 25), each = 3), 3); ix3 <- 1.1^(0:2); Z <- real * ix3[pmin(row(real) + col(real) - 1, 3)] / ix3[3]; Z[row(Z) + col(Z) > 4] <- NA
+m <- mack_index(Z, ix3, c(.02, .04)); ok(nah(m$reserve, 75 * 1.02 + 25 * 1.02 * 1.04) && isTRUE(all.equal(m$zahlungen, c(75 * 1.02, 25 * 1.02 * 1.04))) && m$se < 1e-6, "von Hand: Mack mit Planindex 103,02")
+ok(mack(t(apply(ifelse(is.na(Z), 0, Z), 1, cumsum)))$gesamt[["reserve"]] > 110, "Mack auf dem nominalen Dreieck schreibt die 10 % fort")
+m0 <- mack(t(apply(TA, 1, cumsum)))$gesamt; m <- mack_index(TA, rep(1, 10), rep(0, 9)); ok(nah(m$reserve, m0[["reserve"]]) && nah(m$se, m0[["se"]]), "Mack mit Planindex: ohne Inflation wie Mack")
+
 # 2. Großschäden von Hand: ein Pool je Jahr, Jahr 2 zahlt 0 oder 10, Jahr 3 (Tail, Faktor 1/2) zahlt 4 oder 8, also umgerechnet 8 oder 16
 z <- data.frame(Claim_id = paste0("a", 1:4), Calendar_year = 0, Dev_year_since_large = c(2, 2, 3, 3), Entry_reserve_class = 1, Exit_reserve_class = 1, Ind_cl_payment_cal = c(0, 10, 4, 8))
 o <- data.frame(Claim_id = c("x", "y", "u"), Exit_reserve_class = 1, Dev_year_since_large = c(1, 1, 2)); eins <- structure(rep(1, 9), wachstum1 = 1)
@@ -22,16 +29,19 @@ ok(nah(e$var_schaetz, 361) && nah(e$var_schaetz_zeilen, 181), "von Hand: Schätz
 # Jahr 2 ohne Poolzeilen: keine Zahlung, gleiche Klasse, danach Jahr 3 und 4 wie oben
 ok(nah(schaetzfehler(z[3:4, ], o[1, ], 1, 0, 3, 4, eins)$be, 6 + 3), "von Hand: leerer Pool zahlt nichts und behält die Klasse")
 # ein einziger offener Schaden, zugleich Vorlage eines Spätschadens (Betrag 14): 2^2 * 50 / 2 + 3^2 * 8 / 2 + 14^2
-sp <- list(Claim_id = "x", anzahl_je_vorlage = 1, gewicht = 1, bisher = 0, zeilen = data.frame(Claim_id = "x", anzahl = 1, s = 0, f = 1, b = 0), verlauf = matrix(0, 1, 1))
+sp <- list(Claim_id = "x", anzahl_je_vorlage = 1, bisher = 0, index = function(t) rep(1, length(t)), zeilen = data.frame(Claim_id = "x", anzahl = 1, s = 0, b = 0), verlauf = matrix(0, 1, 1))
 e <- schaetzfehler(z, o[1, ], 1, 0, 3, 4, eins, spaet = sp); ok(nah(e$var_schaetz, 332) && nah(e$be_spaet, 14), "von Hand: ein offener Schaden mit Spätschaden 332")
 # derselbe Spätschaden zwei Jahre verschoben, seine Vorlage hat bisher 3 gezahlt (im Jahr 2): 0, 3, dann 5, 6, 3
 sp$bisher <- 3; sp$zeilen$s <- 2; sp$zeilen$b <- 3; sp$verlauf <- matrix(c(0, 3), 1); e <- schaetzfehler(z, o[1, ], 1, 0, 3, 4, eins, spaet = sp)
 ok(isTRUE(all.equal(e$zahlungen_spaet, c(0, 3, 5, 6, 3))) && nah(e$be_spaet, 17), "von Hand: Zahlungsstrom des Spätschadens")
 ok(nah(e$var_spaet, 17^2 + 30), "von Hand: Varianz eines Spätschadens mit Poisson-Anzahl 319")
+# schwankender Index: Stände 1, 1, 1, 2, 4. Die Vorlage zahlt 5, 6, 3 in den Jahren 1 bis 3, der Spätschaden zwei Jahre später 5 * 1, 6 * 2, 3 * 4
+sp$index <- function(t) c(1, 1, 1, 2, 4)[t]; e <- schaetzfehler(z, o[1, ], 1, 0, 3, 4, eins, spaet = sp)
+ok(isTRUE(all.equal(e$zahlungen_spaet, c(0, 3, 5, 12, 12))) && nah(e$be_spaet, 32), "von Hand: Spätschaden bei schwankendem Index 32")
 # Vorlage aus 2001, groß seit 2002, zahlt 10, 20, 30; ein Spätschaden aus 2004, also drei Jahre später und mit 1,1^3 umindiziert
 v <- spaetschaeden(data.frame(Claim_id = "v", Origin_year = 2001, Dev_year_of_growing_large = 2, Large_since = 2002), matrix(c(0, 10, 20, 30), 1, dimnames = list("v", 2001:2004)),
    c(`2001` = 1, `2002` = 1, `2003` = 1, `2004` = 3), 2001:2004, setNames(1.1^(0:9), 2001:2010), 2004)
-ok(sum(v$anzahl) == 1 && v$zeilen$s == 3 && nah(v$zeilen$f, 1.1^3) && nah(v$zeilen$b, 60 * 1.1^3) && isTRUE(all.equal(c(v$verlauf), c(10, 20, 30) * 1.1^3)), "von Hand: Spätschaden aus einer Vorlage")
+ok(sum(v$anzahl) == 1 && v$zeilen$s == 3 && nah(v$index(4) / v$index(1), 1.1^3) && nah(v$zeilen$b, 60 * 1.1^3) && isTRUE(all.equal(c(v$verlauf), c(10, 20, 30) * 1.1^3)), "von Hand: Spätschaden aus einer Vorlage")
 # Rente 10, 20, 30, Tod vor Jahr 1, 2, 3 mit Wahrscheinlichkeit 1/4, 1/4, 1/2: Summe 0, 10 oder 30
 r <- rentenwerte(rbind(c(10, 20, 30)), rbind(c(.25, .5, 1))); ok(nah(r$e, 17.5) && nah(r$v, 25 + 450 - 17.5^2), "von Hand: Rente, Mittel 17,5 und Varianz 168,75")
 # neue Rente im Jahr 2, wächst mit dem Index seit dem Stichtagsjahr (1,1), nicht seit dem Indexjahr (2,2)
@@ -60,6 +70,7 @@ ok(abs(mean(x) - sum(s)) < 4 * sd(x) / sqrt(2e5), "Inflation: Mittel = Plan"); o
 
 # Reihe 0, 0, 1, 1: Gerade 0,5 + 0,5 x, Restquadrate 0,5 bei einem Freiheitsgrad, langfristiges Mittel 1
 m <- index_modell(c(0, 0, 1, 1)); ok(all(nah(c(m$phi, m$mu, m$sigma, m$se_mu), c(.5, 1, sqrt(.5), sqrt(.5 / 4) / .5))), "von Hand: Indexmodell")
+ok(isTRUE(all.equal(index_plan(list(mu = .03, phi = .5, letzte = .07), 3), c(.05, .04, .035))), "von Hand: Planindex läuft zum Mittel zurück")
 
 # 5. Zusammenführen: Lognormalquantile, Simulationsweg gegen Formelweg bei kleinen Schwankungen
 r <- reserverisiko_formel(100, c(a = 3, b = 4)); q <- qlnorm(r$quantile$q, log(100) - log(1.0025) / 2, sqrt(log(1.0025))); ok(nah(r$sd, 5) && max(abs(r$quantile$quantil - q)) < 1e-9, "Formelweg")
@@ -73,21 +84,23 @@ y <- reserverisiko(matrix(10, 10, 3), matrix(0, 10, 3), 0, 0, rbind(c(1, 1, 1)),
 if (!requireNamespace("sicr", quietly = TRUE)) { if (Sys.getenv("SICR_TEST") == "pflicht") stop("sicr fehlt"); cat("übersprungen: sicr ist nicht installiert\n"); quit() }
 L <- readLines("README.md"); i <- which(L == "```r")[1]; j <- which(L == "```"); j <- j[j > i][1]; suppressWarnings(eval(parse(text = L[(i + 1):(j - 1)]), globalenv()))
 pools <- generate_pools(ecd, klassen, 2014:2023, 17, 50, -Inf, Inf, pool_of_annuities_xmpl)
-a <- suppressWarnings(sicr_series(200, "Gross_sum", FALSE, liste, 1989, 2023, pools, indices_xmpl, history, exposure_xmpl, 2014:2023, active_annuities_xmpl, age_shift_xmpl, mortality_xmpl, NULL, seed = 1, progress = FALSE))
-sp <- grepl("^IBNR", dimnames(a)[[1]]); b <- apply(a[!sp, , ], 3, sum); w <- apply(a[sp, , ], 3, sum)
+# 200 Läufe in Blöcken zu 25, davon nur Summen behalten: alle auf einmal brauchen 1,7 GB
+laeufe <- lapply(1:8, function(s) { a <- suppressWarnings(sicr_series(25, "Gross_sum", FALSE, liste, 1989, 2023, pools, indices, history, exposure_xmpl, 2014:2023, active_annuities_xmpl, age_shift_xmpl, mortality_xmpl, NULL, seed = 25 * s - 24, progress = FALSE))
+   sp <- grepl("^IBNR", dimnames(a)[[1]]); r <- list(b = apply(a[!sp, , ], 3, sum), w = apply(a[sp, , ], 3, sum), strom = apply(a[sp, , ], 2, sum), anzahl = sum(sp)); rm(a); gc(); r })
+b <- unlist(lapply(laeufe, `[[`, "b")); w <- unlist(lapply(laeufe, `[[`, "w"))
 ok(abs(mean(b) - g$be_bekannt) < 3 * sd(b) / sqrt(200), "sicr: Best Estimate bekannte Schäden"); ok(abs(mean(w) - g$be_spaet) < 3 * sd(w) / sqrt(200), "sicr: Best Estimate Spätschäden")
-ok(abs(sd(b) / g$sd_zufall_bekannt - 1) < 3 / sqrt(400) * 1.3, "sicr: Streuung bekannte Schäden"); ok(g$anzahl_spaet == sum(sp), "sicr: Zahl der Spätschäden")
-ok(abs(ergebnis$quantile$risiko[2] - 50.1) < .1, "README-Beispiel: 95 %-Risiko wie im README")
+ok(abs(sd(b) / g$sd_zufall_bekannt - 1) < 3 / sqrt(400) * 1.3, "sicr: Streuung bekannte Schäden"); ok(g$anzahl_spaet == laeufe[[1]]$anzahl, "sicr: Zahl der Spätschäden")
+ok(abs(ergebnis$quantile$risiko[2] - 56.2) < .1 && abs(sum(be) - 194.1) < .1, "README-Beispiel: 95 %-Risiko wie im README")
 cat(sprintf("README-Beispiel: BE %.1f, 95 %%: +%.1f\n", sum(be), ergebnis$quantile$risiko[2]))
 # Spätschäden zahlen später als bekannte Schäden; der Strom ohne Renten summiert zum Best Estimate
-lce <- function(ll = liste, ind = indices_xmpl, ex = exposure_xmpl, ende = 50) large_claims_error(ecd, ll, 2023, klassen, 2014:2023, 17, ende, ind, history, ex)
+lce <- function(ll = liste, ind = indices, ex = exposure_xmpl, ende = 50) large_claims_error(ecd, ll, 2023, klassen, 2014:2023, 17, ende, ind, history, ex)
 r <- lce(); ok(nah(sum(r$zahlungen), r$be_bekannt + r$be_spaet), "Zahlungsstrom mit Spätschäden summiert zum Best Estimate")
-tf <- setNames(indices_xmpl$Transition_factor, indices_xmpl$Calendar_year); vol <- setNames(exposure_xmpl$Exposure, exposure_xmpl$Origin_year); ix <- structure(unname(tf[as.character(2024:2073)]), wachstum1 = tf[["2024"]] / tf[["2023"]])
-zeit <- function(x) sum(x * seq_along(x)) / sum(x); e <- schaetzfehler(ecd, liste, 5, 2014:2023, 17, 50, ix, spaet = spaetschaeden(liste, history, vol, 2014:2023, tf, 2023)); w <- zeit(apply(a[sp, , ], 2, sum))
+tf <- setNames(indices$Transition_factor, indices$Calendar_year); vol <- setNames(exposure_xmpl$Exposure, exposure_xmpl$Origin_year); ix <- structure(unname(tf[as.character(2024:2073)]), wachstum1 = tf[["2024"]] / tf[["2023"]])
+zeit <- function(x) sum(x * seq_along(x)) / sum(x); e <- schaetzfehler(ecd, liste, 5, 2014:2023, 17, 50, ix, spaet = spaetschaeden(liste, history, vol, 2014:2023, tf, 2023)); w <- zeit(Reduce(`+`, lapply(laeufe, `[[`, "strom")))
 ok(abs(zeit(e$zahlungen_spaet) - w) < 1.5 && w - zeit(e$zahlungen) > 3, sprintf("sicr: mittlerer Zahlungszeitpunkt der Spätschäden (%.1f, sicr %.1f, bekannte %.1f)", zeit(e$zahlungen_spaet), w, zeit(e$zahlungen)))
 # Randfälle: ohne Spätschäden, zu kurzer Index, Exposure mit einem Jahr zu viel oder zu wenig
 stoppt <- function(x, text) { m <- tryCatch({ x; "" }, error = conditionMessage); grepl(text, m, fixed = TRUE) }
 o1 <- lce(liste[liste$Dev_year_of_growing_large < 2, ]); ok(o1$be_spaet == 0 && o1$anzahl_spaet == 0 && o1$be_bekannt > 0, "ohne Spätschäden")
-ok(stoppt(lce(ind = indices_xmpl[indices_xmpl$Calendar_year <= 2045, ], ende = 20), "Index fehlt"), "zu kurzer Index für Spätschäden bricht ab")
+ok(stoppt(lce(ind = indices[indices$Calendar_year <= 2045, ], ende = 20), "Index fehlt"), "zu kurzer Index für Spätschäden bricht ab")
 x <- exposure_xmpl[1, ]; x$Origin_year <- 2024; ok(identical(lce(ex = rbind(exposure_xmpl, x))$be_spaet, r$be_spaet), "Exposure nach dem Stichtag zählt nicht")
 ok(stoppt(lce(ex = exposure_xmpl[exposure_xmpl$Origin_year != 2005, ]), "exposure fehlt für Anfalljahr 2005"), "fehlendes Exposure bricht ab")

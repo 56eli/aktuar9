@@ -12,6 +12,7 @@ paid <- kum(sm$small_claims_payments[, H]); inc <- cal_year2dev_year(inc2cum(sm$
 stand <- sum(sm$small_claims_payments[, H]); mp <- mack(paid); mi <- mack(inc); mg <- mack(kum(all_claims_paid_xmpl))
 schreibe(data.frame(verfahren = c("Basis, Zahlungen", "Basis, Aufwand", "alle Schäden, Zahlungen"),
    reserve = c(sum(mp$ultimate) - stand, sum(mi$ultimate) - stand, mg$gesamt[["reserve"]]), rbind(mp$gesamt, mi$gesamt, mg$gesamt)[, c("se", "zufall", "schaetz")]), "basis_mack.csv")
+d <- cal_year2dev_year(sm$small_claims_payments[, H]); schreibe(data.frame(anfalljahr = F0:L0, d), "basis_dreieck.csv")      # Zahlungen je Jahr, für niveau.R
 k <- function(m) { x <- colSums(m[, -H]); x[is.na(x)] <- 0; unname(x)[1:60] }
 schreibe(data.frame(jahr = L0 + 1:60, sonder = k(sp$special_claims_payments), sonder_rente = k(sp$special_annuities_payments), basis = k(sm$small_claims_payments),
    basis_rente = k(sm$small_known_annuities_payments) + k(sm$small_future_annuities_payments)), "stroeme.csv")

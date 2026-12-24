@@ -4,8 +4,8 @@ source("analyse/daten.R"); source("analyse/welten.R")
 LAEUFE <- 500; N_GES <- 10000; Q <- c(.9, .95, .99, .995)
 
 # Läufe der Kette wie in sicr: je Schaden und Jahr eine Zeile aus dem Pool. klasse, alter: Stand am Stichtag, ein Eintrag je Schaden und Lauf.
-# Rückgabe: Matrix Lauf x Jahr. index: geplanter Index je Jahr; versatz, faktor: je Eintrag, die Zahlung des Jahres t zählt mit dem Faktor im Jahr t + versatz
-ketten <- function(zeilen, klasse, alter, lauf, index, K, jahre, st, et, versatz = NULL, faktor = 1) {
+# Rückgabe: Matrix Lauf x Jahr. index: geplanter Index je Jahr; versatz: je Eintrag, die Zahlung des Jahres t fällt mit dessen Index in das Jahr t + versatz
+ketten <- function(zeilen, klasse, alter, lauf, index, K, jahre, st, et, versatz = NULL) {
    p <- zeilen[zeilen$Calendar_year %in% jahre & zeilen$Dev_year_since_large >= 2 & zeilen$Dev_year_since_large <= et, ]
    z <- p$Ind_cl_payment_cal / .tail_f(p$Dev_year_since_large, st, et); k2 <- p$Exit_reserve_class
    cell <- p$Entry_reserve_class * st + pmin(p$Dev_year_since_large, st); o <- order(cell); z <- z[o]; k2 <- k2[o]
@@ -17,17 +17,17 @@ ketten <- function(zeilen, klasse, alter, lauf, index, K, jahre, st, et, versatz
    for (t in 1:(et - 1)) {
       d <- alter[i] + t; c0 <- k * st + pmin(d, st); a <- d <= et & !tot[pmax(c0, 1)]; i <- i[a]; k <- k[a]; d <- d[a]; c0 <- c0[a]; if (!length(i)) break
       r <- ab[c0] + 1 + floor(runif(length(i)) * n[c0]); voll <- n[c0] > 0; r[!voll] <- 1
-      x <- ifelse(voll, z[r], 0) * .tail_f(d, st, et) * index[t]; k <- ifelse(voll, k2[r], k)
-      if (is.null(versatz)) { s <- rowsum(x, lauf[i]); m[as.integer(rownames(s)), t] <- s } else { s <- rowsum(x * faktor[i], (t + versatz[i] - 1) * R + lauf[i]); q <- as.integer(rownames(s)); m[q] <- m[q] + s }
+      x <- ifelse(voll, z[r], 0) * .tail_f(d, st, et) * index[if (is.null(versatz)) t else t + versatz[i]]; k <- ifelse(voll, k2[r], k)
+      if (is.null(versatz)) { s <- rowsum(x, lauf[i]); m[as.integer(rownames(s)), t] <- s } else { s <- rowsum(x, (t + versatz[i] - 1) * R + lauf[i]); q <- as.integer(rownames(s)); m[q] <- m[q] + s }
    }
    m
 }
-# Spätschäden: feste Anzahl je Anfalljahr und Jahr des Großwerdens, Vorlage zufällig; Betrag b + f * künftige Zahlungen der Vorlage
+# Spätschäden: feste Anzahl je Anfalljahr und Jahr des Großwerdens, Vorlage zufällig; Betrag: bisherige plus künftige Zahlungen der Vorlage, verschoben und umindiziert
 spaete <- function(sp, zeilen, offen, index, K, jahre, st, et, R) {
    if (sum(sp$anzahl) == 0) return(matrix(0, R, 1))
    # Zeilen von sp$zeilen mit Gewicht `anzahl` ziehen: gleiche Mischung über alle Spätschäden, feste Gesamtzahl
    N <- round(sum(sp$anzahl)); j <- sample.int(nrow(sp$zeilen), N * R, TRUE, sp$zeilen$anzahl); v <- sp$zeilen[j, ]; o <- match(v$Claim_id, offen$Claim_id); l <- rep(seq_len(R), each = N)
-   m <- ketten(zeilen, offen$Exit_reserve_class[o], offen$Dev_year_since_large[o], l, index, K, jahre, st, et, v$s, v$f)
+   m <- ketten(zeilen, offen$Exit_reserve_class[o], offen$Dev_year_since_large[o], l, index, K, jahre, st, et, v$s)
    b <- matrix(tabulate((j - 1) * R + l, R * nrow(sp$zeilen)), R) %*% sp$verlauf; T <- max(ncol(m), ncol(b))
    cbind(m, matrix(0, R, T - ncol(m))) + cbind(b, matrix(0, R, T - ncol(b)))
 }

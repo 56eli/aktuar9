@@ -58,8 +58,19 @@ schaetzfehler <- function(schaeden, offen, klassen, jahre_pool, start_of_tail, e
 
    # Start: Schaden im Jahr a, Klasse k zieht zuerst aus dem Pool (a + 1, k)
    d0 <- pmin(offen$Dev_year_since_large + 1, D); k0 <- offen$Exit_reserve_class + 1
-   w <- if (is.null(spaet)) rep(0, nrow(offen)) else spaet$gewicht[match(offen$Claim_id, spaet$Claim_id)]
-   w[is.na(w)] <- 0
+   # Spätschäden: Faktor f je Vorlage und Verschiebung s. Was die Vorlage im Jahr t erwarten lässt (Rente: im Jahr des Beginns),
+   # wächst von Index t auf Index t + s (bei Renten eine Näherung, bei konstantem Index genau); f ist das Mittel dieser Faktoren, gewichtet mit der erwarteten Zahlung
+   w <- numeric(nrow(offen)); mit_spaet <- !is.null(spaet) && nrow(spaet$zeilen) > 0
+   if (mit_spaet) {
+      zs <- spaet$zeilen; iz <- match(zs$Claim_id, offen$Claim_id); I <- spaet$index(1:(T + max(zs$s))); I <- I / I[1]
+      real <- (Ez[zd, ] + J[1] / G[1] * EA[zd, ]) * tf; C <- matrix(0, nrow(offen), T)
+      for (t in 1:T) { C[, t] <- real[cbind(d0, k0)]; real <- mal(P, rbind(real[-1, , drop = FALSE], 0)) * (tf > 0) }
+      if (!is.null(aktiv)) C[, 1] <- C[, 1] + aktiv$e / G[1]
+      nenner <- c(C %*% G); zs$f <- vapply(seq_len(nrow(zs)), function(r) { s <- zs$s[r]; c0 <- C[iz[r], ] * G
+         if (nenner[iz[r]] > 0) sum(c0 * I[s + 1:T] / I[1:T]) / nenner[iz[r]] else I[s + 1] }, 0)
+      fm <- rowsum(cbind(zs$anzahl * zs$f, zs$anzahl), factor(zs$Claim_id, spaet$Claim_id))
+      w <- (spaet$anzahl_je_vorlage * fm[, 1] / fm[, 2])[match(offen$Claim_id, spaet$Claim_id)]; w[is.na(w)] <- 0
+   }
    be <- v[cbind(d0, k0, 1)]; va <- u[cbind(d0, k0, 1)]
    if (!is.null(aktiv)) { be <- be + aktiv$e; va <- va + aktiv$v }
 
@@ -79,11 +90,11 @@ schaetzfehler <- function(schaeden, offen, klassen, jahre_pool, start_of_tail, e
    cf <- strom(oB)
    # Spätschäden: Vergangenheit der Vorlage und ihre künftigen Zahlungen, beides um s Jahre verschoben
    cs <- numeric(0)
-   if (!is.null(spaet) && nrow(spaet$zeilen)) {
-      zs <- spaet$zeilen; cs <- numeric(max(T + max(zs$s), ncol(spaet$verlauf))); i <- match(zs$Claim_id, offen$Claim_id)
+   if (mit_spaet) {
+      cs <- numeric(max(T + max(zs$s), ncol(spaet$verlauf)))
       cs[seq_len(ncol(spaet$verlauf))] <- colSums(zs$anzahl * spaet$verlauf)
-      for (s in unique(zs$s)) { j <- zs$s == s; g <- numeric(nrow(offen)); a <- rowsum(zs$anzahl[j] * zs$f[j], i[j]); g[as.integer(rownames(a))] <- a
-         cs[s + 1:T] <- cs[s + 1:T] + strom(vor(g)) }
+      for (s in unique(zs$s)) { j <- zs$s == s; g <- numeric(nrow(offen)); a <- rowsum(zs$anzahl[j], iz[j]); g[as.integer(rownames(a))] <- a
+         cs[s + 1:T] <- cs[s + 1:T] + strom(vor(g)) * I[s + 1:T] / I[1:T] }
    }
 
    # Einfluss jeder Poolzeile auf den gesamten Best Estimate
@@ -105,7 +116,7 @@ schaetzfehler <- function(schaeden, offen, klassen, jahre_pool, start_of_tail, e
    besuche <- apply(o, 1:2, sum)[1:D, ]; besuche <- rowsum(besuche, zd)
    r <- list(be = sum(be), be_spaet = sum(W), zahlungen = cf, zahlungen_spaet = cs,
              var_zufall = sum(va),                                 # bekannte Schäden, Todesjahr der Renten eingeschlossen
-             var_spaet = if (is.null(spaet)) 0 else spaet_varianz(spaet, offen, be, va),
+             var_spaet = if (mit_spaet) spaet_varianz(zs, be[iz], va[iz]) else 0,
              var_schaetz = var_schaeden, var_schaetz_zeilen = var_zeilen,
              pools = data.frame(jahr = rep(1:st, K), klasse = rep(0:(K - 1), each = st), zeilen = c(n), besuche = c(besuche)))
    r$anteil_leer <- sum(besuche[-1, ][leer[-1, ]]) / sum(besuche)
@@ -126,7 +137,7 @@ rentenwerte <- function(zahlungen, probs) {
 # historischen Schaden ("Vorlage"), um s Jahre verschoben und umindiziert.
 # zahlungen: Matrix Schaden x Kalenderjahr (history aus sicr, Zeilennamen = Claim_id); tf: benannter Transition_factor
 # volumen: Exposure je Anfalljahr, benannt; nötig für jedes Jahr der history, andere Jahre zählen wie in sicr nicht mit
-# Ergebnis: zeilen (Vorlage, Anzahl, Verschiebung s, Faktor f der künftigen Zahlungen, b = Summe der bisherigen), dazu
+# Ergebnis: zeilen (Vorlage, Anzahl, Verschiebung s, b = Summe der bisherigen Zahlungen), index (Indexstand je künftigem Jahr), dazu
 # verlauf: die bisherigen Zahlungen der Vorlage als Zahlungen des Spätschadens, je künftigem Jahr
 spaetschaeden <- function(offen, zahlungen, volumen, jahre_pool, tf, stichtag, runden = TRUE) {
    cal <- as.integer(colnames(zahlungen)); aj <- min(cal):stichtag; volumen <- volumen[as.character(aj)]
@@ -142,22 +153,20 @@ spaetschaeden <- function(offen, zahlungen, volumen, jahre_pool, tf, stichtag, r
    for (r in seq_len(nrow(L))) {
       j <- L$Dev_year_of_growing_large[r]; m <- sum(L$Dev_year_of_growing_large == j); ii <- which(N[, j] > 0); if (!length(ii)) next
       s <- aj[ii] - L$Origin_year[r]; y <- cal[cal >= L$Large_since[r]]; h <- zahlungen[L$Claim_id[r], as.character(y)]
-      f <- fak(stichtag + 1 + s) / fak(stichtag + 1)                # künftige Zahlungen der Vorlage; genau bei konstantem Index
       v <- matrix(0, length(s), mj); for (i in seq_along(s)) v[i, y + s[i] - stichtag] <- h * fak(y + s[i]) / fak(y)
-      zeilen[[length(zeilen) + 1]] <- data.frame(Claim_id = L$Claim_id[r], anzahl = N[ii, j] / m, s = s, f = f, b = rowSums(v)); verlauf[[length(zeilen)]] <- v
+      zeilen[[length(zeilen) + 1]] <- data.frame(Claim_id = L$Claim_id[r], anzahl = N[ii, j] / m, s = s, b = rowSums(v)); verlauf[[length(zeilen)]] <- v
    }
-   if (!length(zeilen)) return(list(Claim_id = character(0), anzahl_je_vorlage = numeric(0), gewicht = numeric(0), bisher = numeric(0), anzahl = N,
-      zeilen = data.frame(Claim_id = character(0), anzahl = numeric(0), s = integer(0), f = numeric(0), b = numeric(0)), verlauf = matrix(0, 0, mj)))
+   if (!length(zeilen)) return(list(Claim_id = character(0), anzahl_je_vorlage = numeric(0), bisher = numeric(0), anzahl = N,
+      zeilen = data.frame(Claim_id = character(0), anzahl = numeric(0), s = integer(0), b = numeric(0)), verlauf = matrix(0, 0, mj)))
    z <- do.call(rbind, zeilen); row.names(z) <- NULL; id <- unique(z$Claim_id); g <- factor(z$Claim_id, id)
-   anz <- tapply(z$anzahl, g, sum)
-   list(Claim_id = id, anzahl_je_vorlage = c(anz), gewicht = c(tapply(z$anzahl * z$f, g, sum)),
+   anz <- tapply(z$anzahl, g, sum); index <- function(t) fak(stichtag + t)
+   list(Claim_id = id, anzahl_je_vorlage = c(anz), index = index,
         bisher = c(tapply(z$anzahl * z$b, g, sum) / anz), zeilen = z, verlauf = do.call(rbind, verlauf), anzahl = N)
 }
 
-# Varianz der Spätschäden mit Poisson-verteilter Anzahl: Summe Anzahl * E[Betrag^2]
-spaet_varianz <- function(spaet, offen, be, va) {
-   i <- match(spaet$zeilen$Claim_id, offen$Claim_id); with(spaet$zeilen, sum(anzahl * ((b + f * be[i])^2 + f^2 * va[i])))
-}
+# Varianz der Spätschäden mit Poisson-verteilter Anzahl: Summe Anzahl * E[Betrag^2]. Bei schwankendem Planindex eine Näherung:
+# ein Faktor f je Vorlage und Verschiebung statt eines je Zahlungsjahr
+spaet_varianz <- function(zeilen, be, va) with(zeilen, sum(anzahl * ((b + f * be)^2 + f^2 * va)))
 
 # Variationskoeffizient der künftigen Zahlungen eines Sonderschadens: der eines Schadens gleicher Klasse und gleichen
 # Alters in der Kette. Ist dort nichts zu erwarten (leere oder zahlungslose Pools), gilt der Median der Klasse über die
