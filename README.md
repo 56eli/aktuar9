@@ -50,7 +50,7 @@ sd <- c(zufall = sqrt(g$sd_zufall_bekannt^2 + g$sd_zufall_spaet^2) / 1e6, schaet
 ergebnis <- reserverisiko_formel(sum(be), sd)                      # $quantile: Quantil und Abstand zum Best Estimate
 ```
 
-Das Beispiel ist vereinfacht und kommt deshalb bei 95 % auf 47,4 statt 45,1 Mio. wie im Paper (`analyse/beispiel.R`).
+Das Beispiel ist vereinfacht und kommt deshalb bei 95 % auf 50,1 statt 46,8 Mio. wie im Paper (`analyse/beispiel.R`).
 
 **In sicr übernehmen:** `R/schaetzfehler.R` und `R/sicr_anbindung.R` nach `R/` kopieren und `large_claims_error()` exportieren. Neue Pakete sind nicht nötig, bestehende Funktionen bleiben unverändert.
 

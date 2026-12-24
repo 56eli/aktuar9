@@ -13,8 +13,8 @@ schreibe(v, "vergleich_sicr.csv"); print(v, digits = 4)
 s <- read.csv(file.path(ERG, "stroeme.csv")); so <- read.csv(file.path(ERG, "sonder.csv")); bm <- read.csv(file.path(ERG, "basis_mack.csv"))
 h <- indices_xmpl[indices_xmpl$Calendar_year <= L0, ]; im <- index_modell(h$Index_gross)
 schreibe(data.frame(von = min(h$Calendar_year), bis = L0, im), "index_modell.csv"); print(unlist(im))
-L <- function(z) c(z, rep(0, 60))[1:60]
-gz <- L(e$zahlungen); gsp <- gz / sum(gz) * e$be_spaet * sum(gz) / e$be       # Rentenanteil der Spätschäden wie bei den bekannten
+L <- function(z) c(z, rep(0, 100))[1:100]; s <- as.data.frame(lapply(s, L))   # Spätschäden zahlen länger als 60 Jahre
+gz <- L(e$zahlungen); gsp <- L(e$zahlungen_spaet)       # ohne Renten
 basis_vk <- mean(bm$se[1:2]) / mean(bm$reserve[1:2])                             # Mittel zweier Schätzungen, voll abhängig: Obergrenze
 be <- c(bekannt = e$be, spaet = e$be_spaet, sonder = sum(s$sonder + s$sonder_rente), basis = sum(s$basis + s$basis_rente))
 stroeme <- list(bekannt = gz, spaet = gsp, sonder = s$sonder, basis = s$basis); inf <- function(z) inflation_sd(z, im$phi, im$sigma, im$se_mu)
@@ -26,7 +26,7 @@ schreibe(data.frame(baustein = c(names(SD), "gesamt"), sd = c(SD, r$sd) / M, vk 
 schreibe(data.frame(strom = c(names(stroeme), "alle"), sd_inflation = c(sapply(stroeme, inf), SD[["inflation"]]) / M, summe = c(sapply(stroeme, sum), sum(unlist(stroeme))) / M), "inflation.csv")
 # 3. Simulationsweg
 sm <- rbind(s$sonder); n1 <- 2e5
-anteil <- so$be / sum(so$be); q <- reserverisiko(K, I, N, sqrt(e$var_schaetz) / (e$be + e$be_spaet), outer(anteil, s$sonder), so$vk, s$basis, basis_vk, im, sum(gz) / e$be, n1)
+anteil <- so$be / sum(so$be); q <- reserverisiko(K, I, N, sqrt(e$var_schaetz) / (e$be + e$be_spaet), outer(anteil, s$sonder), so$vk, s$basis, basis_vk, im, sum(gz + gsp) / (e$be + e$be_spaet), n1)
 fest <- sum(s$sonder_rente + s$basis_rente) + B - (mean(k) + mean(i) + sum(s$sonder + s$sonder_rente + s$basis + s$basis_rente)); t <- q$gesamt + fest
 Q <- c(.5, .75, .9, .95, .99, .995); qs <- function(z) unname(quantile(z, Q)); nur <- k + i
 stufe <- function(w) reserverisiko_formel(B, SD[w], Q)$quantile$risiko / M

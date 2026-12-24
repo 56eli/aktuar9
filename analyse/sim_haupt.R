@@ -18,8 +18,8 @@ ein <- function(seed) {
    scv <- sonder_vk(b$zeilen, b$sonder, 5, JW, ST, ET, ix)$vk
    mb <- mack(t(apply(b$B, 1, function(x) cumsum(ifelse(is.na(x), 0, x))))); G <- ifelse(is.na(b$B), 0, b$B) + dreieck_gross(b); mg <- mack(t(apply(G, 1, cumsum)))
    strom <- function(m) { D <- mb$ultimate; k <- c(1 / rev(cumprod(rev(mb$faktoren))), 1); q <- diff(c(0, k)); o <- outer(1:35, 1:35, function(i, j) D[i] * q[j]); t <- row(o) + col(o) - 36; c(tapply(o[t > 0], t[t > 0], sum)) }
-   zb <- strom(); zs <- (if (sum(so$zahlungen) > 0) so$zahlungen / sum(so$zahlungen) else r$zahlungen / sum(r$zahlungen)) * sum(sbe); zg <- r$zahlungen; zsp <- zg / sum(zg) * r$be_spaet
-   T <- 60; L <- function(x) c(x, rep(0, T))[1:T]; inf <- function(x) inflation_sd(L(x), im$phi, im$sigma, im$se_mu)
+   zb <- strom(); zs <- (if (sum(so$zahlungen) > 0) so$zahlungen / sum(so$zahlungen) else r$zahlungen / sum(r$zahlungen)) * sum(sbe); zg <- r$zahlungen; zsp <- r$zahlungen_spaet
+   T <- 100; L <- function(x) c(x, rep(0, T))[1:T]; inf <- function(x) inflation_sd(L(x), im$phi, im$sigma, im$se_mu)
    alle <- L(zg) + L(zsp) + L(zs) + L(zb)
    c(seed = seed, be_bekannt = r$be, be_spaet = r$be_spaet, be_sonder = sum(sbe), be_basis = mb$gesamt[["reserve"]],
      wahr_bekannt = b$wahr[["bekannt"]], wahr_spaet = b$wahr[["spaet"]], wahr_sonder = swahr, wahr_basis = b$wahr[["basis"]],

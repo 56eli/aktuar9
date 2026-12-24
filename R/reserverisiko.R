@@ -16,7 +16,7 @@ reserverisiko_formel <- function(be, sd, q = c(.9, .95, .99, .995)) {
 # index           Liste phi, sigma, se_mu; indexiert: Anteil des Zahlungsstroms der Großschäden, der am Index hängt (Rest: Renten)
 # n               Zahl der Läufe; die sicr-Läufe werden dafür der Reihe nach wiederholt
 reserverisiko <- function(bekannt, spaet, anzahl_spaet, schaetz_vk, sonder, sonder_vk, basis, basis_vk, index, indexiert = 1, n = nrow(bekannt)) {
-   lauf <- rep_len(seq_len(nrow(bekannt)), n); T <- max(ncol(bekannt), ncol(sonder), length(basis))
+   lauf <- rep_len(seq_len(nrow(bekannt)), n); T <- max(ncol(bekannt), ncol(spaet), ncol(sonder), length(basis))
    fuell <- function(m) { m <- rbind(m); cbind(m, matrix(0, nrow(m), T - ncol(m))) }
    ln <- function(vk) { s <- sqrt(log(1 + vk^2)); exp(rnorm(n, -s^2 / 2, s)) }
    G <- index_pfade(n, T, index$phi, index$sigma, index$se_mu)

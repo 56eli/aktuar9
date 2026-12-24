@@ -1,10 +1,10 @@
 # Nebenrechnungen zum Beispiel (nach beispiel.R und rueckvergleich.R, Sekunden): Inflation unter anderen Annahmen, falsche
 # Zusammenfassungen, Einfluss einzelner Schäden auf den Schätzfehler, Rest im Rückvergleich, Einzelreserve bei Basisschäden
 source("analyse/daten.R"); g <- lage(); lies <- function(n) read.csv(file.path(ERG, n)); s <- lies("stroeme.csv"); b <- lies("bausteine.csv"); sd0 <- setNames(b$sd, b$baustein); B <- sum(lies("best_estimate.csv")$be)
-e <- fehler_lage(g, einzeln = TRUE); L <- function(z) c(z, rep(0, 60))[1:60]; strom <- (L(e$zahlungen) * (1 + e$be_spaet / e$be) + s$sonder + s$basis) / 1e6
+e <- fehler_lage(g, einzeln = TRUE); L <- function(z) c(z, rep(0, 100))[1:100]; s <- as.data.frame(lapply(s, L)); strom <- (L(e$zahlungen) + L(e$zahlungen_spaet) + s$sonder + s$basis) / 1e6
 h <- indices_xmpl[indices_xmpl$Calendar_year <= L0, ]; ohne <- sqrt(sum(sd0[1:5]^2))
-z <- function(name, x, se = TRUE) { m <- index_modell(x); i <- inflation_sd(strom, m$phi, m$sigma, if (se) m$se_mu else 0); r <- reserverisiko_formel(B, c(ohne, i)); x <- m$mu + m$phi^(1:60) * (m$letzte - m$mu)
-   data.frame(annahme = name, phi = m$phi, sigma = m$sigma, mu = m$mu, se_mu = if (se) m$se_mu else 0, sd_inflation = i, sd_gesamt = r$sd, risiko_95 = r$quantile$risiko[2], risiko_995 = r$quantile$risiko[4], be_prognose = sum(strom * (cumprod(1 + x) / 1.03^(1:60) - 1))) }
+z <- function(name, x, se = TRUE) { m <- index_modell(x); i <- inflation_sd(strom, m$phi, m$sigma, if (se) m$se_mu else 0); r <- reserverisiko_formel(B, c(ohne, i)); x <- m$mu + m$phi^(1:100) * (tail(h$Index_gross, 1) - m$mu)   # Start: letzter bekannter Wert
+   data.frame(annahme = name, phi = m$phi, sigma = m$sigma, mu = m$mu, se_mu = if (se) m$se_mu else 0, sd_inflation = i, sd_gesamt = r$sd, risiko_95 = r$quantile$risiko[2], risiko_995 = r$quantile$risiko[4], be_prognose = sum(strom * (cumprod(1 + x) / 1.03^(1:100) - 1))) }
 i <- rbind(z("1960 bis 2023", h$Index_gross), z("1960 bis 2023, langfristiges Mittel bekannt", h$Index_gross, FALSE), z("1989 bis 2023", h$Index_gross[h$Calendar_year >= 1989]), z("1960 bis 2020", h$Index_gross[h$Calendar_year <= 2020]))
 schreibe(i, "inflation_annahmen.csv"); print(i, digits = 3)
 inf <- lies("inflation.csv"); t <- function(n, v) data.frame(groesse = n, wert = v); ein <- sort(e$einfluss^2, decreasing = TRUE); r <- lies("rueckvergleich.csv"); r5 <- r[r$horizont == 5, ]; r1 <- r[r$horizont == 1, ]
