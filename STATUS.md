@@ -50,4 +50,4 @@ Basisschäden 37,2 plus Renten 0,6. Fünf Sonderschäden mit 80 % der Einzelfall
 - [ ] 6 Drei Prüfrunden
 - [ ] 7 Draft-PR
 
-Nächster Schritt: drei Prüfrunden nacheinander, je ein frischer Prüfer; danach PDF aus der CI übernehmen, Text von PR #1.
+Nächster Schritt: normale Durchsicht von PR #1 (`cl1-review.sh`), Befunde beheben; wenn der PR reif ist, drei Prüfrunden nacheinander, je ein frischer Opus-Prüfer; danach PDF aus der CI übernehmen, Text von PR #1.
