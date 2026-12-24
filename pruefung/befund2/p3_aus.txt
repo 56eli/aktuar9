@@ -1,0 +1,85 @@
+
+ basis n = 500 
+formel        BE  164.7 Fehler Mittel   0.9 RMS  20.9 vorhergesagt  18.3 | ueber 95:  10.4  99,5:  2.4 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE  164.7 Fehler Mittel   0.9 RMS  20.9 vorhergesagt  17.7 | ueber 95:  11.6  99,5:  2.4 | Mehrverlust    1.1% (2.5)
+mack_infl     BE  164.7 Fehler Mittel   0.9 RMS  20.9 vorhergesagt  17.5 | ueber 95:  12.0  99,5:  3.2 | Mehrverlust    2.7% (2.8)
+mehr_kal10    BE  164.7 Fehler Mittel   0.9 RMS  20.9 vorhergesagt  18.5 | ueber 95:  10.4  99,5:  2.4 | Mehrverlust   -0.8% (-3.7)
+flach         BE  164.5 Fehler Mittel   1.2 RMS  21.5 vorhergesagt  18.2 | ueber 95:  11.2  99,5:  2.6 | Mehrverlust    5.6% (5.0)
+basis_real    BE  165.6 Fehler Mittel   0.0 RMS  18.0 vorhergesagt  18.9 | ueber 95:   6.2  99,5:  1.0 | Mehrverlust  -20.7% (-4.3)
+   Basis: Verzerrung nominal 0.2 real -0.7, RMS 16.1 / 12.5, Mack-SE 8.1 / 9.0
+
+ basis und letzter Wert > 2 Punkte ueber dem Mittel n = 70 
+formel        BE  161.5 Fehler Mittel  14.3 RMS  27.3 vorhergesagt  20.8 | ueber 95:  28.6  99,5:  5.7 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE  161.5 Fehler Mittel  14.3 RMS  27.3 vorhergesagt  20.0 | ueber 95:  30.0  99,5:  5.7 | Mehrverlust    3.4% (3.2)
+mack_infl     BE  161.5 Fehler Mittel  14.3 RMS  27.3 vorhergesagt  19.8 | ueber 95:  30.0  99,5:  8.6 | Mehrverlust    9.3% (2.9)
+mehr_kal10    BE  161.5 Fehler Mittel  14.3 RMS  27.3 vorhergesagt  21.0 | ueber 95:  28.6  99,5:  5.7 | Mehrverlust   -1.8% (-3.6)
+flach         BE  158.8 Fehler Mittel  17.0 RMS  28.6 vorhergesagt  19.7 | ueber 95:  32.9  99,5:  7.1 | Mehrverlust   14.4% (3.2)
+basis_real    BE  174.9 Fehler Mittel   1.0 RMS  22.4 vorhergesagt  23.2 | ueber 95:  14.3  99,5:  0.0 | Mehrverlust  -34.9% (-2.3)
+
+ kalender n = 500 
+formel        BE  207.3 Fehler Mittel   3.1 RMS  34.2 vorhergesagt  31.6 | ueber 95:  10.4  99,5:  2.4 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE  207.3 Fehler Mittel   3.1 RMS  34.2 vorhergesagt  30.0 | ueber 95:  11.8  99,5:  3.0 | Mehrverlust    4.0% (3.9)
+mack_infl     BE  207.3 Fehler Mittel   3.1 RMS  34.2 vorhergesagt  30.2 | ueber 95:  11.8  99,5:  3.0 | Mehrverlust    4.3% (3.4)
+mehr_kal10    BE  207.3 Fehler Mittel   3.1 RMS  34.2 vorhergesagt  34.6 | ueber 95:   7.8  99,5:  1.8 | Mehrverlust   -5.2% (-3.1)
+flach         BE  206.2 Fehler Mittel   4.2 RMS  34.9 vorhergesagt  31.2 | ueber 95:  10.2  99,5:  2.6 | Mehrverlust    2.7% (1.3)
+basis_real    BE  207.6 Fehler Mittel   2.8 RMS  34.3 vorhergesagt  31.8 | ueber 95:  11.0  99,5:  2.2 | Mehrverlust    0.4% (0.5)
+   Basis: Verzerrung nominal 0.1 real -0.2, RMS 5.1 / 4.7, Mack-SE 4.0 / 4.6
+
+ kalender und letzter Wert > 2 Punkte ueber dem Mittel n = 70 
+formel        BE  218.4 Fehler Mittel   2.5 RMS  40.4 vorhergesagt  38.6 | ueber 95:  14.3  99,5:  2.9 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE  218.4 Fehler Mittel   2.5 RMS  40.4 vorhergesagt  37.0 | ueber 95:  14.3  99,5:  2.9 | Mehrverlust    3.1% (1.8)
+mack_infl     BE  218.4 Fehler Mittel   2.5 RMS  40.4 vorhergesagt  37.2 | ueber 95:  14.3  99,5:  4.3 | Mehrverlust    4.4% (1.4)
+mehr_kal10    BE  218.4 Fehler Mittel   2.5 RMS  40.4 vorhergesagt  41.4 | ueber 95:  10.0  99,5:  2.9 | Mehrverlust   -6.0% (-1.7)
+flach         BE  205.7 Fehler Mittel  15.3 RMS  42.0 vorhergesagt  34.7 | ueber 95:  17.1  99,5:  4.3 | Mehrverlust   11.2% (1.4)
+basis_real    BE  221.9 Fehler Mittel  -1.0 RMS  40.8 vorhergesagt  39.2 | ueber 95:  14.3  99,5:  2.9 | Mehrverlust   -1.7% (-0.9)
+
+ kette n = 500 
+formel        BE  207.7 Fehler Mittel   0.4 RMS  29.7 vorhergesagt  31.8 | ueber 95:   4.6  99,5:  0.8 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE  207.7 Fehler Mittel   0.4 RMS  29.7 vorhergesagt  30.1 | ueber 95:   6.6  99,5:  1.0 | Mehrverlust    0.2% (0.2)
+mack_infl     BE  207.7 Fehler Mittel   0.4 RMS  29.7 vorhergesagt  30.2 | ueber 95:   7.0  99,5:  1.2 | Mehrverlust    0.5% (0.4)
+mehr_kal10    BE  207.7 Fehler Mittel   0.4 RMS  29.7 vorhergesagt  34.7 | ueber 95:   3.6  99,5:  0.4 | Mehrverlust    1.2% (1.0)
+flach         BE  206.6 Fehler Mittel   1.5 RMS  30.8 vorhergesagt  31.4 | ueber 95:   7.2  99,5:  1.0 | Mehrverlust    3.4% (1.8)
+basis_real    BE  208.0 Fehler Mittel   0.2 RMS  29.8 vorhergesagt  31.9 | ueber 95:   4.8  99,5:  0.8 | Mehrverlust    0.8% (1.0)
+   Basis: Verzerrung nominal 0.0 real -0.2, RMS 5.6 / 5.2, Mack-SE 4.2 / 4.7
+
+ kette und letzter Wert > 2 Punkte ueber dem Mittel n = 70 
+formel        BE  216.7 Fehler Mittel   3.6 RMS  33.4 vorhergesagt  38.3 | ueber 95:   8.6  99,5:  1.4 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE  216.7 Fehler Mittel   3.6 RMS  33.4 vorhergesagt  36.7 | ueber 95:   8.6  99,5:  1.4 | Mehrverlust    1.6% (0.8)
+mack_infl     BE  216.7 Fehler Mittel   3.6 RMS  33.4 vorhergesagt  37.0 | ueber 95:   8.6  99,5:  1.4 | Mehrverlust    2.4% (1.0)
+mehr_kal10    BE  216.7 Fehler Mittel   3.6 RMS  33.4 vorhergesagt  41.2 | ueber 95:   5.7  99,5:  0.0 | Mehrverlust   -2.0% (-0.7)
+flach         BE  204.1 Fehler Mittel  16.3 RMS  36.0 vorhergesagt  34.5 | ueber 95:  15.7  99,5:  2.9 | Mehrverlust    6.7% (0.7)
+basis_real    BE  220.1 Fehler Mittel   0.2 RMS  33.6 vorhergesagt  38.9 | ueber 95:   5.7  99,5:  0.0 | Mehrverlust    0.1% (0.0)
+
+ klein n = 500 
+formel        BE   70.4 Fehler Mittel   0.6 RMS  15.2 vorhergesagt  14.3 | ueber 95:   7.8  99,5:  1.4 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE   70.4 Fehler Mittel   0.6 RMS  15.2 vorhergesagt  13.0 | ueber 95:  10.6  99,5:  2.2 | Mehrverlust    3.0% (2.2)
+mack_infl     BE   70.4 Fehler Mittel   0.6 RMS  15.2 vorhergesagt  12.9 | ueber 95:  10.2  99,5:  2.4 | Mehrverlust    4.2% (1.9)
+mehr_kal10    BE   70.4 Fehler Mittel   0.6 RMS  15.2 vorhergesagt  15.0 | ueber 95:   7.0  99,5:  1.0 | Mehrverlust   -1.8% (-2.1)
+flach         BE   70.1 Fehler Mittel   0.9 RMS  15.6 vorhergesagt  14.2 | ueber 95:   9.0  99,5:  2.0 | Mehrverlust    5.7% (3.6)
+basis_real    BE   70.4 Fehler Mittel   0.5 RMS  15.3 vorhergesagt  14.4 | ueber 95:   7.0  99,5:  1.4 | Mehrverlust   -1.5% (-2.3)
+   Basis: Verzerrung nominal -0.1 real -0.2, RMS 5.1 / 5.2, Mack-SE 2.5 / 2.9
+
+ klein und letzter Wert > 2 Punkte ueber dem Mittel n = 70 
+formel        BE   73.6 Fehler Mittel   4.3 RMS  21.6 vorhergesagt  17.1 | ueber 95:  15.7  99,5:  4.3 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE   73.6 Fehler Mittel   4.3 RMS  21.6 vorhergesagt  15.9 | ueber 95:  17.1  99,5:  4.3 | Mehrverlust    6.9% (2.0)
+mack_infl     BE   73.6 Fehler Mittel   4.3 RMS  21.6 vorhergesagt  15.8 | ueber 95:  18.6  99,5:  7.1 | Mehrverlust   10.6% (1.9)
+mehr_kal10    BE   73.6 Fehler Mittel   4.3 RMS  21.6 vorhergesagt  17.8 | ueber 95:  14.3  99,5:  2.9 | Mehrverlust   -4.8% (-2.1)
+flach         BE   69.7 Fehler Mittel   8.2 RMS  22.2 vorhergesagt  15.8 | ueber 95:  18.6  99,5:  7.1 | Mehrverlust   12.7% (2.0)
+basis_real    BE   74.7 Fehler Mittel   3.2 RMS  21.7 vorhergesagt  17.4 | ueber 95:  12.9  99,5:  4.3 | Mehrverlust   -3.6% (-1.8)
+
+ sprung n = 500 
+formel        BE  206.5 Fehler Mittel   2.4 RMS  30.9 vorhergesagt  30.4 | ueber 95:  10.0  99,5:  2.2 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE  206.5 Fehler Mittel   2.4 RMS  30.9 vorhergesagt  28.7 | ueber 95:  10.6  99,5:  2.8 | Mehrverlust    3.5% (3.5)
+mack_infl     BE  206.5 Fehler Mittel   2.4 RMS  30.9 vorhergesagt  29.0 | ueber 95:  11.2  99,5:  3.4 | Mehrverlust    4.0% (2.9)
+mehr_kal10    BE  206.5 Fehler Mittel   2.4 RMS  30.9 vorhergesagt  33.4 | ueber 95:   7.4  99,5:  1.0 | Mehrverlust   -4.8% (-2.8)
+flach         BE  206.5 Fehler Mittel   2.3 RMS  32.8 vorhergesagt  30.4 | ueber 95:  10.6  99,5:  2.8 | Mehrverlust    8.1% (4.3)
+basis_real    BE  206.4 Fehler Mittel   2.4 RMS  30.4 vorhergesagt  30.5 | ueber 95:   9.6  99,5:  2.2 | Mehrverlust   -2.6% (-3.3)
+   Basis: Verzerrung nominal 0.1 real 0.2, RMS 5.7 / 5.0, Mack-SE 3.9 / 4.5
+
+ sprung und letzter Wert > 2 Punkte ueber dem Mittel n = 73 
+formel        BE  210.3 Fehler Mittel  15.5 RMS  35.0 vorhergesagt  31.7 | ueber 95:  15.1  99,5:  5.5 | Mehrverlust    0.0% (NaN)
+ohne_schaetz  BE  210.3 Fehler Mittel  15.5 RMS  35.0 vorhergesagt  29.9 | ueber 95:  17.8  99,5:  5.5 | Mehrverlust    7.7% (2.6)
+mack_infl     BE  210.3 Fehler Mittel  15.5 RMS  35.0 vorhergesagt  30.2 | ueber 95:  17.8  99,5:  5.5 | Mehrverlust    7.7% (2.4)
+mehr_kal10    BE  210.3 Fehler Mittel  15.5 RMS  35.0 vorhergesagt  34.9 | ueber 95:  12.3  99,5:  2.7 | Mehrverlust  -10.7% (-2.2)
+flach         BE  200.2 Fehler Mittel  25.7 RMS  40.9 vorhergesagt  29.4 | ueber 95:  23.3  99,5:  9.6 | Mehrverlust   25.9% (2.9)
+basis_real    BE  213.8 Fehler Mittel  12.0 RMS  33.3 vorhergesagt  32.3 | ueber 95:  13.7  99,5:  5.5 | Mehrverlust   -5.9% (-1.6)
