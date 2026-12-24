@@ -72,3 +72,22 @@ Ergebnisse der anderen Verfahren schon bekannt waren, ist das eine Zusatzauswert
   auch das richtige Quantil (`pruefung/befund1/p6.R`).
 - Neue Einstellung „Ende 38“ bei den Strukturfehlern, weil „Ende 40“ an einer einzigen Zahlung hängt.
 - „1960 bis 2020“ bei den Inflationsannahmen startet beim letzten bekannten Wert (2023) statt beim Wert von 2020.
+
+**24.12.2026, 22:43 UTC, Runde 2 (`pruefung/befund2.md`), vor den neuen Ergebnissen.** Maße, Schwelle (5 % und 2 Standardfehler) und Seeds bleiben. Die
+Vermutungen 5 bis 7 stammen aus der Prüfung an 500 anderen Beständen je Welt (Seeds ab 500001); hier werden sie an den Seeds 20001 bis 21000 bestätigt oder nicht.
+
+- Der Formelweg (`formel`) rechnet Basisschäden mit `mack_index()`: Mack auf dem indexbereinigten Dreieck, danach mit dem geplanten Index hochgerechnet. Das bisherige
+  Verfahren heißt jetzt `basis_nominal`. Grund: Mack auf dem nominalen Dreieck schreibt die vergangene Inflation fort, der Baustein Inflation misst aber die Abweichung vom Plan.
+- Neue Welten `sprung` (Inflation springt zwischen zwei Niveaus) und `kalender` (alle Großschäden schwanken real gemeinsam, 3 % je Jahr). Grund: Alle bisherigen
+  Welten folgen dem Inflationsmodell, das wir anpassen, und haben unabhängige Schäden.
+- Neues Verfahren `flach`: wie `formel`, aber der Index ist flach mit dem geschätzten Mittel geplant, wie im Beispiel der Vignette. Es war empfohlen, aber nie simuliert. Ausgewertet
+  über alle Bestände und über die, in denen der letzte Wert mehr als 2 Punkte über dem Mittel liegt.
+- `gemeinsam10`: `formel` mit einem Zusatz von 10 % des Best Estimate der Großschäden, der Rest aus dem Rückvergleich.
+- `mack_index_inflation`: der einfache Gegner ebenfalls mit indexbereinigtem Dreieck.
+- Ein Aufschlag gewinnt überall dort, wo das Verfahren zu niedrig ist. Ein Baustein gilt deshalb nur als belegt, wenn er auch einen **pauschalen Aufschlag gleicher
+  mittlerer Größe** schlägt (`pauschal_schaetz`, `pauschal_gemeinsam`; beim Simulationsweg Formelquantil mal mittlerem Verhältnis).
+- Der Simulationsweg wird nicht neu gerechnet und bleibt mit `basis_nominal` verglichen. Seine Regel im ersten Nachtrag hatte keinen solchen Gegner.
+
+5. Vermutung: `formel` ist in `basis` besser als `basis_nominal` und in keiner Welt schlechter.
+6. Vermutung: `flach` ist schlechter, wenn der letzte Wert deutlich über dem Mittel liegt.
+7. Vermutung: `gemeinsam10` ist in `kalender` besser, schlägt aber den pauschalen Aufschlag nicht.

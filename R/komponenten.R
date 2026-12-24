@@ -22,12 +22,30 @@ mack <- function(dreieck) {
         gesamt = c(reserve = sum(U - stand), se = sqrt(sum(proz + schaetz) + kov), zufall = sqrt(sum(proz)), schaetz = sqrt(sum(schaetz) + kov)))
 }
 
+# Mack auf dem indexbereinigten Dreieck, danach mit dem geplanten Index hochgerechnet. Auf dem nominalen Dreieck schreibt Mack die
+# vergangene Inflation fort; der Baustein Inflation misst aber die Abweichung vom Plan.
+# zuwachs: Zahlungen je Jahr, Zeile = Anfalljahr, Spalte = Abwicklungsjahr (künftige Felder werden ignoriert)
+# index:   Indexstand je vergangenem Kalenderjahr, ältestes zuerst, letzter Wert = Stichtag; plan: künftige Veränderungsraten
+# zahlungen: erwarteter Zahlungsstrom je künftigem Jahr; se: Variationskoeffizient der realen Reserve mal geplanter Reserve
+mack_index <- function(zuwachs, index, plan) {
+   Z <- unname(as.matrix(zuwachs)); I <- nrow(Z); if (ncol(Z) != I) stop("Dreieck muss quadratisch sein")
+   if (length(index) != I || anyNA(index)) stop("index braucht einen Wert je Kalenderjahr des Dreiecks")
+   if (length(plan) < I - 1 || anyNA(plan[seq_len(I - 1)])) stop("plan ist kürzer als die Abwicklung")
+   t <- row(Z) + col(Z) - 1 - I; Z[t > 0] <- 0; if (anyNA(Z)) stop("Dreieck hat Lücken in der Vergangenheit")
+   Z <- Z / (index / index[I])[pmin(t, 0) + I]; m <- mack(t(apply(Z, 1, cumsum)))
+   anteil <- diff(c(0, 1 / rev(cumprod(rev(m$faktoren))), 1)); real <- c(tapply(outer(m$ultimate, anteil)[t > 0], t[t > 0], sum))
+   z <- unname(real) * cumprod(1 + plan[seq_len(I - 1)])
+   list(reserve = sum(z), se = m$gesamt[["se"]] / m$gesamt[["reserve"]] * sum(z), zahlungen = z, reserve_real = m$gesamt[["reserve"]])
+}
+
 # AR(1) für die Indexveränderung: x_t = mu + phi (x_{t-1} - mu) + eps
 index_modell <- function(x) {
    n <- length(x); m <- lm(x[-1] ~ x[-n]); phi <- unname(coef(m)[2])
    list(phi = phi, sigma = sqrt(sum(resid(m)^2) / (n - 3)), mu = unname(coef(m)[1] / (1 - phi)), n = n,
         se_mu = sqrt(sum(resid(m)^2) / (n - 3) / n) / (1 - phi), letzte = x[n])
 }
+# Geplante Veränderungsraten der nächsten T Jahre nach diesem Modell. Der Baustein Inflation gilt nur, wenn der Best Estimate so plant
+index_plan <- function(m, T) m$mu + m$phi^seq_len(T) * (m$letzte - m$mu)
 # n Pfade des Faktors "wahrer Index / geplanter Index" für T Jahre; der Plan gilt als Erwartungswert
 index_pfade <- function(n, T, phi, sigma, se_mu = 0) {
    e <- matrix(rnorm(n * T, 0, sigma), n, T); if (T > 1) for (t in 2:T) e[, t] <- e[, t] + phi * e[, t - 1]
