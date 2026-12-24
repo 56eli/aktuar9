@@ -47,7 +47,9 @@ Basisschäden 37,2 plus Renten 0,6. Fünf Sonderschäden mit 80 % der Einzelfall
 - [x] 3 Plan, dann Simulation in künstlichen Welten
 - [x] 4 Beispieldaten und Rückvergleich
 - [x] 5 Paper, README
-- [ ] 6 Drei Prüfrunden
-- [ ] 7 Draft-PR
+- [ ] 6 Drei Prüfrunden (1 fertig)
+- [x] 7 Draft-PR
 
-Nächster Schritt: drei Prüfrunden nach `pruefung/auftrag.md`, je ein frischer Opus-Prüfer, den der Auftraggeber startet. Nach jeder Runde Befunde in `pruefung/befund<N>.md` nachrechnen, beheben, Bericht mit einchecken, Zeile im Verlauf der README.
+Runde 1 (Zahlen und Code) ist fertig, Befund in `pruefung/befund1.md`.
+
+Nächster Schritt: Runde 2 (Methode) in einer frischen Sitzung mit `/aktuar-resume https://github.com/56eli/aktuar9/pull/1`, danach ebenso Runde 3 (Seite 1). `pruefung/auftrag.md` beschreibt einen älteren Ablauf und gilt nicht mehr.

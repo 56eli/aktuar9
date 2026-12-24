@@ -79,6 +79,7 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 | 0 | erste Fassung | – |
 | Durchsicht | Tests für Schadenebene, leeren Pool und Sonderschäden; Grenze zum Inflationsmodell | Schätzfehler mit Spätschäden war bei genau einem offenen Schaden zu klein; keine Zahl im Paper betroffen |
 | vor Runde 1 | Seite 1 gekürzt, gescheiterte Vermutungen benannt, Mack mit Inflation als Gegner, Simulationsweg in den künstlichen Beständen | Seite 1 verschwieg, dass der Schätzfehler die eigene Schwelle meist verfehlt; Mack ohne Inflation war ein zu schwacher Gegner; der Simulationsweg war ab 99 % empfohlen, aber nur am Beispiel geprüft. Die Empfehlung bleibt, der Gewinn ist meist klein |
+| 1 | Eigener Zahlungsstrom der Spätschäden, beide Simulationen neu gerechnet; Einstellung „Ende 38“; Meldung bei zu kurzem Index und fehlendem Exposure; Tests für alle berichtigten Fehler ([Befund](pruefung/befund1.md)) | Spätschäden zahlten so früh wie bekannte: Risiko bei 95 % im Beispiel 47 statt 45 Mio. Andere Einstellungen verschieben den Best Estimate um −8 bis +17 statt −4 bis +17 Mio. Der Simulationsweg ist nur noch in einer statt in zwei Welten belegt besser. „Fiele um 20 Mio.“ bei Anpassung bis 2020 war falsch, er steigt um 11. Die Auswertung ohne die zehn einflussreichsten Bestände benachteiligte auch das richtige Quantil und entfällt. `large_claims_error()` brach ohne Spätschäden ab. Berichtigung zu Befund 6: Die +17 kommen vom Pool aus 20 Jahren, nicht von Tailende 40 (+10) |
 
 ## Offen
 
