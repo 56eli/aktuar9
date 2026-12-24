@@ -67,7 +67,7 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 | `analyse/beispiel.R` | Bausteine, Quantile, beide Wege | Sekunden |
 | `analyse/rueckvergleich.R`, `analyse/varianten.R`, `analyse/zusatz.R` | Rückvergleich, andere Einstellungen, Nebenrechnungen | Sekunden bis Minuten |
 | `sh analyse/sim_alle.sh` | künstliche Bestände, 6 Welten mal 1000, nach `analyse/plan.md` | etwa 1 Stunde |
-| `sh analyse/sim_weg_alle.sh`, dann `analyse/auswertung_weg.R` | Simulationsweg in denselben Beständen | 1 bis 2 Stunden |
+| `sh analyse/sim_weg_alle.sh`, dann `analyse/auswertung_weg.R` | Simulationsweg in denselben Beständen | 4 bis 5 Stunden |
 | `analyse/auswertung.R`, `analyse/abbildungen.R`, `analyse/tabellen.R` | Auswertung, Abbildungen, Tabellen | Sekunden |
 
 `analyse/daten.R` und `analyse/welten.R` werden von den anderen Skripten geladen. Das PDF baut `.github/workflows/paper.yml`.
