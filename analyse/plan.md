@@ -15,12 +15,12 @@ Auswertung. Danach geändert: Sonderschäden mit leerem Pool bekommen einen Ersa
 | Vermutung | Ergebnis |
 |---|---|
 | 1 | eingetreten, in jeder Welt |
-| 2 | nur in `kette` eingetreten (5,5 und 1,4 %); in `ruhig` und `stetig` etwas zu oft überschritten (6,5 bis 6,6 und 1,8 bis 2,0 %); in `klein` (8,3 und 2,5 %), `basis` (10,5 und 3,8 %) und `schub` (34,7 und 16,1 %) gescheitert |
-| 3, Inflation | eingetreten: ohne sie 5 bis 81 % mehr Verlust in allen fünf Welten mit Inflationsschwankung |
-| 3, Schätzfehler | gescheitert: die Schwelle von 5 % wird nur in `schub` erreicht (11 %), sonst −1 bis 3 % |
+| 2 | nur in `kette` eingetreten (5,3 und 1,4 %); in `ruhig` und `stetig` etwas zu oft überschritten (6,5 bis 6,6 und 1,8 bis 2,0 %); in `klein` (8,2 und 2,5 %), `basis` (10,5 und 3,8 %) und `schub` (34,4 und 15,8 %) gescheitert |
+| 3, Inflation | eingetreten: ohne sie 5 bis 83 % mehr Verlust in allen fünf Welten mit Inflationsschwankung |
+| 3, Schätzfehler | gescheitert: die Schwelle von 5 % wird nur in `schub` erreicht (10 %), sonst −1 bis 3 % |
 | `basis`: `mack` genügt | gescheitert: 54 % mehr Verlust als der Formelweg |
 | `schub`: alle versagen | eingetreten |
-| 4, Simulationsweg (Nachtrag unten) | nur in `schub` (−12 %) und `basis` (−6 %) eingetreten, sonst offen (−1,6 bis 0,9 %); nirgends schlechter, die Empfehlung bleibt also nach der Regel. Ohne die zehn einflussreichsten Bestände hält nur `schub` (`sim_weg.csv`) |
+| 4, Simulationsweg (Nachtrag unten) | nur in `schub` (−14 %) eingetreten; in `basis` −5 % bei 1,95 Standardfehlern, also offen; sonst offen (−1,9 bis 0,9 %). Nirgends schlechter, die Empfehlung bleibt also nach der Regel |
 
 ## Verfahren
 
