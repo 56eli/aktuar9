@@ -48,5 +48,5 @@ a <- suppressWarnings(sicr_series(200, "Gross_sum", FALSE, liste, 1989, 2023, po
 sp <- grepl("^IBNR", dimnames(a)[[1]]); b <- apply(a[!sp, , ], 3, sum); w <- apply(a[sp, , ], 3, sum)
 ok(abs(mean(b) - g$be_bekannt) < 3 * sd(b) / sqrt(200), "sicr: Best Estimate bekannte Schäden"); ok(abs(mean(w) - g$be_spaet) < 3 * sd(w) / sqrt(200), "sicr: Best Estimate Spätschäden")
 ok(abs(sd(b) / g$sd_zufall_bekannt - 1) < 3 / sqrt(400) * 1.3, "sicr: Streuung bekannte Schäden")
-ok(ergebnis$quantile$risiko[2] > 2 * quantile(b + w - mean(b + w), .95), "README-Beispiel läuft; Gesamtrisiko über dem doppelten sicr-Wert")
+ok(abs(ergebnis$quantile$risiko[2] - 47.4) < .1, "README-Beispiel: 95 %-Risiko wie im README")
 cat(sprintf("README-Beispiel: BE %.1f, 95 %%: +%.1f\n", sum(be), ergebnis$quantile$risiko[2]))
