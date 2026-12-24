@@ -10,7 +10,7 @@ Auswertung. Danach geändert: Sonderschäden mit leerem Pool bekommen einen Ersa
    Best Estimate als Mittelwert) wird das 95-%- und das 99-%-Quantil ungefähr so oft überschritten, wie es soll.
 3. Ohne Schätzfehler oder ohne Inflation reicht es nicht.
 
-**Ergebnis** (nach der Hauptsimulation eingetragen, Zahlen aus `sim_haupt.csv`):
+**Ergebnis** (nach der Hauptsimulation eingetragen, Zahlen aus `sim_haupt.csv`, zu 4 aus `sim_weg.csv`):
 
 | Vermutung | Ergebnis |
 |---|---|
@@ -20,6 +20,7 @@ Auswertung. Danach geändert: Sonderschäden mit leerem Pool bekommen einen Ersa
 | 3, Schätzfehler | gescheitert: die Schwelle von 5 % wird nur in `schub` erreicht (11 %), sonst −1 bis 3 % |
 | `basis`: `mack` genügt | gescheitert: 54 % mehr Verlust als der Formelweg |
 | `schub`: alle versagen | eingetreten |
+| 4, Simulationsweg (Nachtrag unten) | nur in `schub` (−12 %) und `basis` (−6 %) eingetreten, sonst offen (−1,6 bis 0,9 %); nirgends schlechter, die Empfehlung bleibt also nach der Regel. Ohne die zehn einflussreichsten Bestände hält nur `schub` (`sim_weg.csv`) |
 
 ## Verfahren
 

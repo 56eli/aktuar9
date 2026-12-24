@@ -67,7 +67,7 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 | `analyse/beispiel.R` | Bausteine, Quantile, beide Wege | Sekunden |
 | `analyse/rueckvergleich.R`, `analyse/varianten.R`, `analyse/zusatz.R` | Rückvergleich, andere Einstellungen, Nebenrechnungen | Sekunden bis Minuten |
 | `sh analyse/sim_alle.sh` | künstliche Bestände, 6 Welten mal 1000, nach `analyse/plan.md` | etwa 1 Stunde |
-| `sh analyse/sim_weg_alle.sh`, dann `analyse/auswertung_weg.R` | Simulationsweg in denselben Beständen | 4 bis 5 Stunden |
+| `sh analyse/sim_weg_alle.sh`, dann `analyse/auswertung_weg.R` | Simulationsweg in denselben Beständen | etwa 4 Stunden |
 | `analyse/auswertung.R`, `analyse/abbildungen.R`, `analyse/tabellen.R` | Auswertung, Abbildungen, Tabellen | Sekunden |
 
 `analyse/daten.R` und `analyse/welten.R` werden von den anderen Skripten geladen. Das PDF baut `.github/workflows/paper.yml`.
@@ -78,13 +78,12 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 |---|---|---|
 | 0 | erste Fassung | – |
 | Durchsicht | Tests für Schadenebene, leeren Pool und Sonderschäden; Grenze zum Inflationsmodell | Schätzfehler mit Spätschäden war bei genau einem offenen Schaden zu klein; keine Zahl im Paper betroffen |
-| vor Runde 1 | Seite 1 gekürzt, gescheiterte Vermutungen benannt, Mack mit Inflation als Gegner, Simulationsweg in den künstlichen Beständen | Seite 1 verschwieg, dass der Schätzfehler die eigene Schwelle meist verfehlt; Mack ohne Inflation war ein zu schwacher Gegner |
+| vor Runde 1 | Seite 1 gekürzt, gescheiterte Vermutungen benannt, Mack mit Inflation als Gegner, Simulationsweg in den künstlichen Beständen | Seite 1 verschwieg, dass der Schätzfehler die eigene Schwelle meist verfehlt; Mack ohne Inflation war ein zu schwacher Gegner; der Simulationsweg war ab 99 % empfohlen, aber nur am Beispiel geprüft. Die Empfehlung bleibt, der Gewinn ist meist klein |
 
 ## Offen
 
 - Einjahressicht (Solvency II) und Netto nach Rückversicherung.
 - Schadeninflation über dem Index.
-- Simulationsweg in den künstlichen Beständen; dort ist nur der Formelweg geprüft.
 - Eine fachliche Prüfung durch einen Aktuar.
 
 Text und Code stammen von Claude (KI). Die Quellen stehen im Paper.

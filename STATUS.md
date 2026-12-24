@@ -50,4 +50,4 @@ Basisschäden 37,2 plus Renten 0,6. Fünf Sonderschäden mit 80 % der Einzelfall
 - [ ] 6 Drei Prüfrunden
 - [ ] 7 Draft-PR
 
-Nächster Schritt: Der Simulationsweg läuft in den künstlichen Beständen (`sh analyse/sim_weg_alle.sh`, überspringt fertige Blöcke; 28 der 60 Dateien `weg_*.csv` sind fertig). Danach `analyse/auswertung_weg.R`, die Regel im Nachtrag von `analyse/plan.md` anwenden und Seite 1, Abschnitt 3 Schritt 5, Simulation, Grenzen, README und PR-Text anpassen, PDF aus der CI übernehmen. Dann drei Prüfrunden nach `pruefung/auftrag.md`, je ein frischer Opus-Prüfer, den der Auftraggeber startet.
+Nächster Schritt: drei Prüfrunden nach `pruefung/auftrag.md`, je ein frischer Opus-Prüfer, den der Auftraggeber startet. Nach jeder Runde Befunde in `pruefung/befund<N>.md` nachrechnen, beheben, Bericht mit einchecken, Zeile im Verlauf der README.

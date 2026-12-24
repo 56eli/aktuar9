@@ -69,7 +69,7 @@ Mit unverändertem sicr~1.1.1 und den Funktionen in \texttt{R/} (Base-R; ausfüh
 \item \textbf{Sonderschäden.} Je Schaden Best Estimate mal \texttt{sonder\_vk()}, quadratisch addiert. Weiß der Sachbearbeiter mehr, gehen dessen Szenarien vor.
 \item \textbf{Basisschäden.} \texttt{mack()} auf das Dreieck ohne Großschäden. Mittelt der Best Estimate wie in sicr Zahlungs- und Aufwandsverfahren, ist das Mittel der beiden Standardfehler eine Obergrenze für den des Mittels.
 \item \textbf{Inflation.} \texttt{index\_modell()} an die Indexhistorie anpassen, die Zahlungsströme \emph{aller} indexabhängigen Teile addieren und \texttt{inflation\_sd()} einmal darauf anwenden.
-\item \textbf{Zusammenführen.} \texttt{reserverisiko\_formel()}. Für Quantile ab 99\,\% besser \texttt{reserverisiko()}, das die Läufe aus \texttt{sicr\_series()} Lauf für Lauf mit den anderen Bausteinen verbindet.
+\item \textbf{Zusammenführen.} \texttt{reserverisiko\_formel()}. Für Quantile ab 99\,\% empfehlen wir \texttt{reserverisiko()} (\emph{Simulationsweg}), das die Läufe aus \texttt{sicr\_series()} Lauf für Lauf mit den anderen Bausteinen verbindet. Der Gewinn ist meist klein (Abschnitt~\ref{sec:welten}).
 \item \textbf{Strukturfehler.} Einstellungen variieren (Tabelle~\ref{tab:var}) und als Szenarien neben das Ergebnis stellen.
 \end{enumerate}
 \textbf{Übernahme in sicr:} \texttt{schaetzfehler.R} und \texttt{sicr\_anbindung.R} nach \texttt{R/} kopieren, \texttt{large\_claims\_error()} exportieren. Neue Pakete sind nicht nötig, bestehende Funktionen bleiben unverändert.
@@ -109,7 +109,7 @@ Der Schätzfehler verbessert die Vorhersage, reicht aber nicht ganz. Was über f
 \begin{figure}[htb]\centering\includegraphics{abb/abb3.pdf}
 \caption{Rückvergleich je Stichtag. Flächen: $\pm2$ Standardabweichungen, blau nur Zufall, orange mit Schätzfehler.}\label{fig:rv}\end{figure}
 
-\section{Künstliche Bestände mit bekannter Zukunft}
+\section{Künstliche Bestände mit bekannter Zukunft}\label{sec:welten}
 Der Plan stand vor der Hauptsimulation fest (\texttt{analyse/plan.md}). Je Welt 1000 Bestände, jeder mit eigener Vergangenheit, aus der alles neu geschätzt wird, auch das Indexmodell. In \emph{kette} gilt das Modell von sicr, \emph{klein} hat ein Drittel der Schäden, \emph{ruhig} keine Inflationsschwankung. In \emph{stetig} hängen Zahlungen an der stetigen Reserve, das Klassenmodell ist also falsch. \emph{basis} besteht überwiegend aus Basisschäden. In \emph{schub} steigen die Schäden ab dem Stichtag jährlich 1,5\,\% schneller als der Index, was keine Vergangenheit verrät. Einfachster Gegner ist Macks Variationskoeffizient aus dem Dreieck \emph{aller} Zahlungen, angewandt auf denselben Best Estimate. Nachträglich, als die übrigen Ergebnisse schon bekannt waren, kam Mack \emph{mit} dem Baustein Inflation dazu, weil Mack allein ein schwacher Gegner ist. Hauptmaß ist der mittlere Quantilsverlust bei 90, 95, 99 und 99,5\,\%, \glqq besser\grqq\ heißt mindestens 5\,\% und zwei gepaarte Standardfehler.
 
 \begin{table}[H]\centering\small\caption{Künstliche Bestände: vorhergesagte Standardabweichung des Formelwegs gegen tatsächlichen Fehler (Mio.), Überschreitung der Quantile in \%, Mehrverlust gegenüber dem Formelweg in \% (in Klammern Standardfehler-Vielfache; * = Unterschied nach Plan belegt).}\label{tab:sim}
@@ -124,15 +124,17 @@ Der Plan stand vor der Hauptsimulation fest (\texttt{analyse/plan.md}). Je Welt 
 \begin{itemize}\setlength{\itemsep}{0em}
 \item \textbf{Mack mit Inflation ist fast so gut.} Der Formelweg ist nur in \emph{ruhig} und \emph{schub} nach unserer Regel besser (9 und 10\,\%), sonst beträgt der Mehrverlust von Mack mit Inflation 0 bis 5\,\%. Er überschreitet das 95-\%-Quantil allerdings in jeder Welt öfter als der Formelweg. Der Hauptgewinn kommt also aus der Inflation; die Aufteilung in Bausteine bringt vor allem die Erklärung, woher das Risiko stammt.
 \item \textbf{Der Schätzfehler allein bringt wenig}, sobald die Inflation enthalten ist: höchstens 3\,\% weniger Verlust, nur in \emph{schub} 11\,\%. Unsere Schwelle von 5\,\% erreicht er sonst nirgends, in \emph{stetig} ist das Ergebnis ohne ihn sogar geringfügig besser. In der Standardabweichung ist er messbar (\emph{ruhig}, Großschäden: tatsächlicher Fehler 13,6~Mio., Zufall allein 8,7, mit Schätzfehler 13,1), im Gesamtrisiko verdeckt ihn die Inflation.
+\item \textbf{Der Simulationsweg hilft ab 99\,\% nur manchmal.} Nach den übrigen Ergebnissen, aber mit vorab festgelegter Regel, lief er in denselben Beständen. Im Verlust bei 99 und 99,5\,\% ist er in \emph{schub} 12\,\% und in \emph{basis} 6\,\% besser als der Formelweg, in den anderen vier Welten gleichauf ($-1{,}6$ bis 0,9\,\%). Damit ist die Regel für die Empfehlung erfüllt: in mindestens einer Welt besser, in keiner schlechter. Robust ist das nur in \emph{schub}: Ohne die zehn einflussreichsten Bestände verschwindet der Vorteil in \emph{basis}, und in den anderen vier Welten wäre der Simulationsweg 5 bis 9\,\% schlechter. Sein 99,5-\%-Quantil liegt im Mittel nur 2 bis 4\,\% höher und wird in \emph{schub} immer noch zu 10,4\,\% überschritten (Formelweg 12,7). Im Beispiel liegt es 12\,\% höher (Tabelle~\ref{tab:q}: 86,2 statt 77,0~Mio.\ Risiko).
 \item Ein Teil des Vorsprungs hängt an wenigen Beständen. Ohne die zehn einflussreichsten kostet das Weglassen der Inflation in \emph{kette}, \emph{klein} und \emph{stetig} nur noch 1 bis 5\,\%, und Mack liegt in \emph{ruhig} fast gleichauf (2\,\%).
 \item In \emph{klein} und \emph{basis} ist der Formelweg zu niedrig. In \emph{basis} liegt es an den Basisschäden: tatsächlicher Fehler 16,1~Mio., vorhergesagt mit Inflation 12,6. In \emph{schub} fehlt vor allem das Niveau: Der Best Estimate liegt im Mittel 37~Mio.\ zu tief.
 \end{itemize}
 
-\textbf{Die Vermutungen des Plans.} Eingetreten: Die Streuung aus sicr allein ist viel zu klein, ohne Inflation reicht es nicht, und in \emph{schub} versagen alle Verfahren. \textbf{Gescheitert} sind drei:
+\textbf{Die Vermutungen des Plans.} Eingetreten: Die Streuung aus sicr allein ist viel zu klein, ohne Inflation reicht es nicht, und in \emph{schub} versagen alle Verfahren. Ganz oder überwiegend \textbf{gescheitert} sind vier:
 \begin{itemize}\setlength{\itemsep}{0em}
 \item \emph{\glqq Die Quantile werden ungefähr so oft überschritten, wie sie sollen.\grqq} Das gilt gut nur in \emph{kette}. In \emph{ruhig} und \emph{stetig} wird das 95-\%-Quantil etwas zu oft überschritten (6,6 und 6,5\,\%), in \emph{klein}, \emph{basis} und \emph{schub} deutlich.
 \item \emph{\glqq Ohne Schätzfehler reicht es nicht.\grqq} Nur in \emph{schub} ist der Unterschied nach unserer Regel belegt.
 \item \emph{\glqq In \emph{basis} genügt Mack.\grqq} Die Welt sollte gegen den Formelweg sprechen, aber Mack allein hat dort 54\,\% mehr Verlust, weil ihm die Inflation fehlt. Mit Inflation sind es noch 3\,\%. Eine Welt, in der der Formelweg verliert, haben wir also nicht gefunden; das spricht auch dafür, dass die Welten ihm entgegenkommen.
+\item \emph{\glqq Der Simulationsweg ist bei 99 und 99,5\,\% besser.\grqq} Nach unserer Regel nur in \emph{schub} und \emph{basis}.
 \end{itemize}
 
 \section{Grenzen}
@@ -144,7 +146,7 @@ Der Plan stand vor der Hauptsimulation fest (\texttt{analyse/plan.md}). Je Welt 
 \item \textbf{Doppelzählung.} Macks Schwankung enthält einen Teil vergangener Inflation. In den künstlichen Beständen ist der Baustein der Basisschäden trotzdem nicht zu groß.
 \item In den künstlichen Beständen folgen Sonderschäden der Kette, aus der auch ihr Variationskoeffizient stammt. Das begünstigt den Formelweg.
 \item In allen künstlichen Beständen mit Inflationsschwankung folgt der Index demselben AR(1)-Modell, das unser Verfahren anpasst. Auch das begünstigt es; Sprünge oder ein Wechsel des Inflationsniveaus sind nicht geprüft.
-\item Der Simulationsweg ist nur am Beispiel geprüft, nicht in den künstlichen Beständen.
+\item Das 99,5-\%-Quantil wird, außer in \emph{schub}, je Welt nur in 9 bis 24 von 1000 Beständen überschritten. Aussagen so weit außen sind unsicher, auch die zum Simulationsweg.
 \end{itemize}
 
 \section*{Quellen}
