@@ -1,0 +1,52 @@
+# Aufruf aus dem Repo-Verzeichnis: Rscript tests/test_reserverisiko.R (etwa 1 min). Mit SICR_TEST=pflicht ist ein fehlendes sicr ein Fehler.
+for (f in list.files("R", full.names = TRUE)) source(f)
+ok <- function(x, text) { if (!isTRUE(x)) stop("FEHLER: ", text, call. = FALSE); cat("ok:", text, "\n") }
+nah <- function(a, b, tol = 1e-9) abs(a / b - 1) < tol
+
+# 1. Mack: Beispiel von Taylor und Ashe in Mack (1993): Reserve 18 681, Standardfehler 2 447 (Tsd.)
+TA<-matrix(c(357848,766940,610542,482940,527326,574398,146342,139950,227229,67948,352118,884021,933894,1183289,445745,320996,527804,266172,425046,NA,290507,1001799,926219,1016654,750816,146923,495992,280405,NA,NA,310608,1108250,776189,1562400,272482,352053,206286,NA,NA,NA,443160,693190,991983,769488,504851,470639,NA,NA,NA,NA,396132,937085,847498,805037,705960,NA,NA,NA,NA,NA,440832,847631,1131398,1063269,NA,NA,NA,NA,NA,NA,359480,1061648,1443370,NA,NA,NA,NA,NA,NA,NA,376686,986608,NA,NA,NA,NA,NA,NA,NA,NA,344014,NA,NA,NA,NA,NA,NA,NA,NA,NA),10,byrow=TRUE)
+m <- mack(t(apply(TA, 1, cumsum)))$gesamt
+ok(round(m[["reserve"]] / 1e3) == 18681 && round(m[["se"]] / 1e3) == 2447, "Mack: Taylor/Ashe")
+
+# 2. Großschäden von Hand: ein Pool je Jahr, Jahr 2 zahlt 0 oder 10, Jahr 3 (Tail, Faktor 1/2) zahlt 4 oder 8, also umgerechnet 8 oder 16
+z <- data.frame(Claim_id = paste0("a", 1:4), Calendar_year = 0, Dev_year_since_large = c(2, 2, 3, 3), Entry_reserve_class = 1, Exit_reserve_class = 1, Ind_cl_payment_cal = c(0, 10, 4, 8))
+o <- data.frame(Claim_id = c("x", "y", "u"), Exit_reserve_class = 1, Dev_year_since_large = c(1, 1, 2)); eins <- structure(rep(1, 9), wachstum1 = 1)
+# Tail ab Jahr 3 bis 4: Faktoren 1 und 1/2. x, y: Jahr 2 (0/10), Jahr 3 (4/8), Jahr 4 (2/4); u: Jahr 3, 4
+e <- schaetzfehler(z, o, 1, 0, 3, 4, eins)
+ok(nah(e$be, 2 * (5 + 6 + 3) + 9), "von Hand: Best Estimate 37"); ok(nah(e$var_zufall, 2 * 25 + 3 * (4 + 1)), "von Hand: Zufallsvarianz 65")
+# Jahr 2: zwei Züge, Mittel aus 2 Zeilen mit Stichprobenvarianz 50; Jahr 3 und 4: 3 * 1,5 Züge aus Zeilen mit Stichprobenvarianz 8
+ok(nah(e$var_schaetz, 2^2 * 50 / 2 + 4.5^2 * 8 / 2), "von Hand: Schätzvarianz 181")
+
+# 3. Kette mit Übergängen gegen eigene Simulation und Bootstrap ganzer Schäden
+set.seed(3); n <- 1500; zl <- do.call(rbind, lapply(1:n, function(i) { k <- sample(1:2, 1); r <- NULL
+   for (d in 2:6) { k2 <- sample(0:2, 1, prob = list(c(1, 0, 0), c(.3, .5, .2), c(.1, .3, .6))[[k + 1]]); r <- rbind(r, data.frame(Claim_id = paste0("c", i), Calendar_year = 0, Dev_year_since_large = d,
+      Entry_reserve_class = k, Exit_reserve_class = k2, Ind_cl_payment_cal = k * rexp(1) * 10 * (1 + (k2 < k)) * .tail_f(d, 4, 6))); k <- k2 }; r }))
+of <- data.frame(Claim_id = paste0("o", 1:40), Exit_reserve_class = rep(1:2, 20), Dev_year_since_large = rep(1:4, each = 10)); ix <- structure(1.05^(1:9), wachstum1 = 1.05)
+e <- schaetzfehler(zl, of, 2, 0, 4, 6, ix); pool <- split(seq_len(nrow(zl)), list(pmin(zl$Dev_year_since_large, 4), zl$Entry_reserve_class)); tz <- zl$Ind_cl_payment_cal / .tail_f(zl$Dev_year_since_large, 4, 6)
+sim <- replicate(4000, { k <- of$Exit_reserve_class; s <- 0; for (t in 1:5) { d <- of$Dev_year_since_large + t; for (i in which(d <= 6)) { r <- pool[[paste0(min(d[i], 4), ".", k[i])]]; r <- r[sample.int(length(r), 1)]; s <- s + tz[r] * .tail_f(d[i], 4, 6) * 1.05^t; k[i] <- zl$Exit_reserve_class[r] } }; s })
+ok(abs(mean(sim) - e$be) < 3 * sd(sim) / sqrt(4000), "Kette: Best Estimate = Simulation"); ok(abs(sd(sim) / sqrt(e$var_zufall) - 1) < 3 / sqrt(2 * 4000), "Kette: Zufallsfehler = Simulation")
+zs <- split(seq_len(nrow(zl)), zl$Claim_id); bs <- replicate(600, schaetzfehler(zl[unlist(zs[sample.int(n, n, TRUE)]), ], of, 2, 0, 4, 6, ix)$be)
+ok(abs(sd(bs) / sqrt(e$var_schaetz) - 1) < 3 / sqrt(2 * 600), sprintf("Kette: Schätzfehler = Bootstrap (%.1f und %.1f)", sqrt(e$var_schaetz), sd(bs)))
+l <- schaetzfehler(zl[!(zl$Entry_reserve_class == 2 & zl$Dev_year_since_large == 3), ], of, 2, 0, 4, 6, ix); ok(l$anteil_leer > 0 && is.finite(l$be) && e$anteil_leer == 0, "leerer Pool wird gemeldet")
+ok(nah(sum(e$zahlungen), e$be), "Zahlungsstrom summiert zum Best Estimate")
+
+# 4. Inflation: Formel gegen Simulation, Plan ist Erwartungswert
+s <- c(10, 8, 6, 5, 4, 3, 2, 1); G <- index_pfade(2e5, 8, .8, .02, .01); x <- c(G %*% s)
+ok(abs(mean(x) - sum(s)) < 4 * sd(x) / sqrt(2e5), "Inflation: Mittel = Plan"); ok(abs(sd(x) / inflation_sd(s, .8, .02, .01) - 1) < .01, "Inflation: Formel = Simulation")
+
+# 5. Zusammenführen: Lognormalquantile, Simulationsweg gegen Formelweg bei kleinen Schwankungen
+r <- reserverisiko_formel(100, c(a = 3, b = 4)); q <- qlnorm(r$quantile$q, log(100) - log(1.0025) / 2, sqrt(log(1.0025))); ok(nah(r$sd, 5) && max(abs(r$quantile$quantil - q)) < 1e-9, "Formelweg")
+A <- matrix(rnorm(3e5, 10, .2), 1e5, 3); I <- matrix(2, 1e5, 3); y <- reserverisiko(A, I, 100, .02, rbind(c(1, 1, 1)), .1, c(4, 2, 0), .05, list(phi = .8, sigma = .003, se_mu = 0))
+soll <- sqrt(3 * .04 + 36 / 100 + (36 * .02)^2 + .3^2 + .3^2 + inflation_sd(c(17, 15, 13), .8, .003)^2)
+ok(abs(mean(y$gesamt) / 45 - 1) < .001 && abs(sd(y$gesamt) / soll - 1) < .02, "Simulationsweg = Formelweg")
+
+# 6. sicr: README-Beispiel, unveränderte Läufe
+if (!requireNamespace("sicr", quietly = TRUE)) { if (Sys.getenv("SICR_TEST") == "pflicht") stop("sicr fehlt"); cat("übersprungen: sicr ist nicht installiert\n"); quit() }
+L <- readLines("README.md"); i <- which(L == "```r")[1]; j <- which(L == "```"); j <- j[j > i][1]; suppressWarnings(eval(parse(text = L[(i + 1):(j - 1)]), globalenv()))
+pools <- generate_pools(ecd, klassen, 2014:2023, 17, 50, -Inf, Inf, pool_of_annuities_xmpl)
+a <- suppressWarnings(sicr_series(200, "Gross_sum", FALSE, liste, 1989, 2023, pools, indices_xmpl, history, exposure_xmpl, 2014:2023, active_annuities_xmpl, age_shift_xmpl, mortality_xmpl, NULL, seed = 1, progress = FALSE))
+sp <- grepl("^IBNR", dimnames(a)[[1]]); b <- apply(a[!sp, , ], 3, sum); w <- apply(a[sp, , ], 3, sum)
+ok(abs(mean(b) - g$be_bekannt) < 3 * sd(b) / sqrt(200), "sicr: Best Estimate bekannte Schäden"); ok(abs(mean(w) - g$be_spaet) < 3 * sd(w) / sqrt(200), "sicr: Best Estimate Spätschäden")
+ok(abs(sd(b) / g$sd_zufall_bekannt - 1) < 3 / sqrt(400) * 1.3, "sicr: Streuung bekannte Schäden")
+ok(ergebnis$quantile$risiko[2] > 2 * quantile(b + w - mean(b + w), .95), "README-Beispiel läuft; Gesamtrisiko über dem doppelten sicr-Wert")
+cat(sprintf("README-Beispiel: BE %.1f, 95 %%: +%.1f\n", sum(be), ergebnis$quantile$risiko[2]))
