@@ -75,6 +75,7 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 | Runde | Was dazukam | Was falsch oder zu stark war |
 |---|---|---|
 | 0 | erste Fassung | – |
+| Durchsicht | Tests für Schadenebene, leeren Pool und Sonderschäden; Grenze zum Inflationsmodell | Schätzfehler mit Spätschäden war bei genau einem offenen Schaden zu klein; keine Zahl im Paper betroffen |
 
 ## Offen
 
