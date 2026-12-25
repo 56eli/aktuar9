@@ -7,8 +7,9 @@ tab("quantile", "lrrrr", "Quantil & 90\\,\\% & 95\\,\\% & 99\\,\\% & 99,5\\,\\%"
 i <- lies("inflation_annahmen"); tab("inflation", "lrrrrr", "Anpassung & Inflation & gesamt & 95\\,\\% & 99,5\\,\\% & Niveau", with(i, paste(annahme, z(sd_inflation), z(sd_gesamt), z(risiko_95), z(risiko_995), z(be_prognose), sep = " & ")))
 v <- lies("varianten"); tab("varianten", "lrrrr", "Einstellung & Best Estimate & Änderung & Zufall & Schätzfehler", with(v, paste(variante, z(be), z(gegen_vignette), z(sd_zufall), z(sd_schaetz), sep = " & ")))
 r <- lies("rueckvergleich_kurz"); tab("rueckvergleich", "lrrrr", "Horizont & Stichtage & Ist / Best Estimate & RMS nur Zufall & RMS mit Schätzfehler", with(r, paste(c("nächstes Jahr", "nächste fünf Jahre"), stichtage, paste0(z(100 * ist / be, 0), "\\,\\%"), z(rms_zufall, 2), z(rms_beide, 2), sep = " & ")))
-n <- lies("niveau"); n <- n[c(1:3, 5:6), ]; tab("niveau", "lrrrrr", "& & \\multicolumn{2}{c}{über eigenem Best Estimate} & \\multicolumn{2}{c}{über Best Estimate der Vignette}\\\\ Rechnung & Best Estimate & 95\\,\\% & 99,5\\,\\% & 95\\,\\% & 99,5\\,\\%",
-   with(n, paste(sub("%", "\\%", rechnung, fixed = TRUE), z(be), z(risiko_95), z(risiko_995), z(ueber_vignette_95), z(ueber_vignette_995), sep = " & ")))
+n <- lies("niveau"); n <- n[c(1:3, 5:6), ]; nam <- c("flach 3\\,\\%, Basis nominal (Vignette)", "flach 3\\,\\%, Basis bereinigt", "nach Modell, Basis bereinigt", "flach 3\\,\\%, Mack mit Inflation", "nach Modell, Mack bereinigt mit Inflation")
+tab("niveau", "lrrrrr", "& & \\multicolumn{2}{c}{über eigenem BE} & \\multicolumn{2}{c}{über 178,2}\\\\ Plan und Rechnung & BE & 95\\,\\% & 99,5\\,\\% & 95\\,\\% & 99,5\\,\\%",
+   with(n, paste(nam, z(be), z(risiko_95), z(risiko_995), z(ueber_vignette_95), z(ueber_vignette_995), sep = " & ")))
 u <- lies("sim_haupt"); f <- u[u$verfahren == "formel", ]; stern <- function(m, t) ifelse(is.na(t), "0", paste0(z(m, 0), " (", z(t), ")", ifelse(abs(m) >= 5 & abs(t) >= 2 & m * t > 0, "*", "")))
 g <- function(m) { x <- u[u$verfahren == m, ]; stern(x$mehr_als_formel, x$t) }
 tab("sim", "lrrrrrrrr", "& \\multicolumn{2}{c}{Standardabw.} & \\multicolumn{3}{c}{Überschreitung} & \\multicolumn{3}{c}{Mehrverlust}\\\\ Welt & Formel & Fehler & 95 & 99 & 99,5 & nur sicr & ohne Schätzf. & ohne Inflation",

@@ -72,7 +72,7 @@ Mit unverändertem sicr~1.1.1 und den Funktionen in \texttt{R/} (Base-R; ausfüh
 \item \textbf{Sonderschäden.} Je Schaden Best Estimate mal \texttt{sonder\_vk()}, quadratisch addiert. Weiß der Sachbearbeiter mehr, gehen dessen Szenarien vor.
 \item \textbf{Basisschäden.} \texttt{mack\_index()} auf das Dreieck ohne Großschäden: Mack auf indexbereinigten Zahlungen, danach mit dem geplanten Index hochgerechnet. Auf dem nominalen Dreieck schriebe Mack die vergangene Inflation fort, der Baustein Inflation misst aber die Abweichung vom Plan. Mittelt der Best Estimate wie in sicr Zahlungs- und Aufwandsverfahren, ist das Mittel der beiden Standardfehler eine Obergrenze für den des Mittels (Minkowski-Ungleichung).
 \item \textbf{Inflation.} Die Zahlungsströme \emph{aller} indexabhängigen Teile addieren und \texttt{inflation\_sd()} einmal darauf anwenden.
-\item \textbf{Zusammenführen.} \texttt{reserverisiko\_formel()}. Als Gegenprobe verbindet \texttt{reserverisiko()} (\emph{Simulationsweg}) die Läufe aus \texttt{sicr\_series()} Lauf für Lauf mit den anderen Bausteinen. Bessere Quantile gibt er nicht belegt (Abschnitt~\ref{sec:welten}).
+\item \textbf{Zusammenführen.} \texttt{reserverisiko\_formel()}. Eine Gegenprobe ist der \emph{Simulationsweg}: \texttt{reserverisiko()} verbindet die Läufe aus \texttt{sicr\_series()} Lauf für Lauf mit den anderen Bausteinen. Bessere Quantile gibt er nicht belegt (Abschnitt~\ref{sec:welten}).
 \item \textbf{Strukturfehler.} Einstellungen variieren (Tabelle~\ref{tab:var}) und als Szenarien neben das Ergebnis stellen.
 \end{enumerate}
 \textbf{Übernahme in sicr:} \texttt{schaetzfehler.R} und \texttt{sicr\_anbindung.R} nach \texttt{R/} kopieren, \texttt{large\_claims\_error()} exportieren. Neue Pakete sind nicht nötig, bestehende Funktionen bleiben unverändert.
@@ -96,7 +96,7 @@ Der gesamte Best Estimate ist 178~Mio. Der Zufall der Großschäden hat 7,2~Mio.
 
 \textbf{Das Niveau gehört dazu.} Tabelle~\ref{tab:niv} plant den Index nach dem Modell und rechnet das Zahlungsverfahren der Basisschäden indexbereinigt. Der Best Estimate steigt um 16~Mio.: 1,5 durch die Bereinigung, 14,4 durch den Plan. (Die 15,4 in Tabelle~\ref{tab:inf} verschieben alle Teile; hier bleibt das Aufwandsverfahren unverändert, weil seine Einzelreserven schon Inflation enthalten.) Stimmt das Modell, wird das 95-\%-Quantil der Vignettenrechnung nicht zu 5, sondern zu 15\,\% überschritten, das 99,5-\%-Quantil zu 2,6\,\%. Der Plan folgt den mittleren Raten; der Erwartungswert liegt im Beispiel noch 3,4~Mio.\ darüber.
 
-\begin{table}[H]\centering\small\caption{Beispiel: Best Estimate und Quantile je nach Plan, Mio.}\label{tab:niv}
+\begin{table}[H]\centering\small\caption{Beispiel: Best Estimate (BE) und Quantile je nach Plan, Mio. Rechts der Abstand zum Best Estimate der Vignette.}\label{tab:niv}
 \setlength{\tabcolsep}{4pt}\input{tab_niveau}\end{table}
 Am echten Index passt der Plan nach dem Modell besser als ein flacher. An den Stichtagen 1980 bis 2018, jeweils nur mit den Werten bis dahin, ist der Fehler in Einheiten der vorhergesagten Streuung (RMS, Soll 1) über fünf Jahre 0,81 und über zehn 0,87, mit flachem Plan 1,12 und 1,07. Der Baustein ist dort also eher zu groß als zu klein. Die Inflation lag im Mittel unter dem Plan ($-0,44$ und $-0,64$ Streuungen), und die Fenster überlappen stark.
 
