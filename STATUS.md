@@ -47,9 +47,10 @@ Basisschäden 37,2 plus Renten 0,6. Fünf Sonderschäden mit 80 % der Einzelfall
 - [x] 3 Plan, dann Simulation in künstlichen Welten
 - [x] 4 Beispieldaten und Rückvergleich
 - [x] 5 Paper, README
-- [ ] 6 Drei Prüfrunden (1 und 2 fertig)
+- [x] 6 Drei Prüfrunden
 - [x] 7 Draft-PR
+- [ ] 8 Schlussprüfung
 
-Runde 1 (Zahlen und Code) ist fertig, Befund in `pruefung/befund1.md`. Runde 2 (Methode) ist fertig, Befund in `pruefung/befund2.md`.
+Befunde: `pruefung/befund1.md` (Zahlen und Code), `pruefung/befund2.md` (Methode), `pruefung/befund3.md` (Seite 1). `pruefung/auftrag.md` beschreibt einen älteren Ablauf und gilt nicht mehr.
 
-Nächster Schritt: Runde 3 (Seite 1) in einer frischen Sitzung mit `/aktuar-resume https://github.com/56eli/aktuar9/pull/1`. `pruefung/auftrag.md` beschreibt einen älteren Ablauf und gilt nicht mehr.
+Antwort 1 hat sich in Runde 3 geändert und ist noch nicht stabil. Nächster Schritt: Schlussprüfung beantworten, dann PR auf ready.
