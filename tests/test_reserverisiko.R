@@ -70,6 +70,10 @@ ok(abs(mean(x) - sum(s)) < 4 * sd(x) / sqrt(2e5), "Inflation: Mittel = Plan"); o
 
 # Reihe 0, 0, 1, 1: Gerade 0,5 + 0,5 x, Restquadrate 0,5 bei einem Freiheitsgrad, langfristiges Mittel 1
 m <- index_modell(c(0, 0, 1, 1)); ok(all(nah(c(m$phi, m$mu, m$sigma, m$se_mu), c(.5, 1, sqrt(.5), sqrt(.5 / 4) / .5))), "von Hand: Indexmodell")
+# Steigt die Reihe jedes Jahr um die Hälfte, ist die Steigung 1,5; pendelt sie, ist sie negativ. Beides darf der Plan nicht fortschreiben
+warnt <- function(x, text) { m <- ""; withCallingHandlers(try(x, silent = TRUE), warning = function(w) { m <<- paste(m, conditionMessage(w)); invokeRestart("muffleWarning") }); grepl(text, m, fixed = TRUE) }
+x <- .01 * 1.5^(0:7) + c(0, 1, 0, -1, 0, 1, 0, 0) * 1e-5; ok(warnt(m <- index_modell(x), "phi über 0,99") && m$phi == .99 && m$se_mu > 0, "Indexmodell: phi höchstens 0,99, mit Warnung")
+ok(index_modell(c(1, 0, 1, 0, 1, .1))$phi == 0, "Indexmodell: phi mindestens 0")
 ok(isTRUE(all.equal(index_plan(list(mu = .03, phi = .5, letzte = .07), 3), c(.05, .04, .035))), "von Hand: Planindex läuft zum Mittel zurück")
 
 # 5. Zusammenführen: Lognormalquantile, Simulationsweg gegen Formelweg bei kleinen Schwankungen
@@ -90,7 +94,7 @@ laeufe <- lapply(1:8, function(s) { a <- suppressWarnings(sicr_series(25, "Gross
 b <- unlist(lapply(laeufe, `[[`, "b")); w <- unlist(lapply(laeufe, `[[`, "w"))
 ok(abs(mean(b) - g$be_bekannt) < 3 * sd(b) / sqrt(200), "sicr: Best Estimate bekannte Schäden"); ok(abs(mean(w) - g$be_spaet) < 3 * sd(w) / sqrt(200), "sicr: Best Estimate Spätschäden")
 ok(abs(sd(b) / g$sd_zufall_bekannt - 1) < 3 / sqrt(400) * 1.3, "sicr: Streuung bekannte Schäden"); ok(g$anzahl_spaet == laeufe[[1]]$anzahl, "sicr: Zahl der Spätschäden")
-ok(abs(ergebnis$quantile$risiko[2] - 56.2) < .1 && abs(sum(be) - 194.1) < .1, "README-Beispiel: 95 %-Risiko wie im README")
+ok(abs(ergebnis$quantile$risiko[2] - 56.5) < .1 && abs(sum(be) - 194.1) < .1, "README-Beispiel: 95 %-Risiko wie im README")
 cat(sprintf("README-Beispiel: BE %.1f, 95 %%: +%.1f\n", sum(be), ergebnis$quantile$risiko[2]))
 # Spätschäden zahlen später als bekannte Schäden; der Strom ohne Renten summiert zum Best Estimate
 lce <- function(ll = liste, ind = indices, ex = exposure_xmpl, ende = 50) large_claims_error(ecd, ll, 2023, klassen, 2014:2023, 17, ende, ind, history, ex)
@@ -102,5 +106,6 @@ ok(abs(zeit(e$zahlungen_spaet) - w) < 1.5 && w - zeit(e$zahlungen) > 3, sprintf(
 stoppt <- function(x, text) { m <- tryCatch({ x; "" }, error = conditionMessage); grepl(text, m, fixed = TRUE) }
 o1 <- lce(liste[liste$Dev_year_of_growing_large < 2, ]); ok(o1$be_spaet == 0 && o1$anzahl_spaet == 0 && o1$be_bekannt > 0, "ohne Spätschäden")
 ok(stoppt(lce(ind = indices[indices$Calendar_year <= 2045, ], ende = 20), "Index fehlt"), "zu kurzer Index für Spätschäden bricht ab")
+ok(warnt(lce(ind = indices[indices$Calendar_year <= 2270, ]), "endet 2270 statt 2273") && !warnt(lce(), "Indextabelle"), "Indextabelle, die nicht zum Stichtag passt, wird gemeldet")
 x <- exposure_xmpl[1, ]; x$Origin_year <- 2024; ok(identical(lce(ex = rbind(exposure_xmpl, x))$be_spaet, r$be_spaet), "Exposure nach dem Stichtag zählt nicht")
 ok(stoppt(lce(ex = exposure_xmpl[exposure_xmpl$Origin_year != 2005, ]), "exposure fehlt für Anfalljahr 2005"), "fehlendes Exposure bricht ab")

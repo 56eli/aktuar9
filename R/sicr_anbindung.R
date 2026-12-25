@@ -9,6 +9,7 @@
 large_claims_error <- function(extended_claims_data, large_claims_list, last_orig_year, reserve_classes, years_for_pools, start_of_tail, end_of_tail,
                                indices, history, exposure, pool_of_annuities = NULL, active_annuities = NULL, age_shift = NULL, mortality = NULL) {
    ecd <- as.data.frame(extended_claims_data); ll <- as.data.frame(large_claims_list); L <- last_orig_year
+   if (max(indices$Calendar_year) != L + 250) warning("Die Indextabelle endet ", max(indices$Calendar_year), " statt ", L + 250, ": sicr() liest immer die letzten 250 Zeilen und rechnet mit dieser Tabelle um Jahre verschoben. Hier zählt das Kalenderjahr")
    tf <- setNames(indices$Transition_factor, indices$Calendar_year); w <- function(j) unname(tf[as.character(j)])
    ix <- structure(w(L + seq_len(end_of_tail)), wachstum1 = w(L + 1) / w(L))
    wk <- function(a) suppressWarnings(sicr::generate_annuity_probabilities(a, mortality = mortality, age_shift = age_shift))

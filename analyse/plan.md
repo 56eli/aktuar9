@@ -109,3 +109,7 @@ mit dem alten Stand (4 von 80 Blöcken) wurde abgebrochen und gelöscht, ohne ih
 | 5 | eingetreten: `basis_nominal` hat in `basis` 23 % mehr Verlust, sonst 0 bis 2,5 % mehr |
 | 6 | teilweise: nach der Regel in `klein`, `schub` und `sprung`, in `kette`, `stetig`, `basis` und `kalender` nicht belegt (je 133 Bestände) |
 | 7 | erster Teil gescheitert (nur 2,9 % besser, Schwelle 5 %), zweiter eingetreten (1,6 % Vorsprung vor dem pauschalen Aufschlag, unter der Schwelle) |
+
+**25.12.2026, 02:20 UTC, Nachtrag Runde 3, nach Kenntnis aller Ergebnisse.** Die Prüfung von Seite 1 (`pruefung/befund3.md`) fragte, ob die Aussagen neue Bestände überstehen und
+wie es weiter außen und in der Lage des Beispiels aussieht. Dafür liefen je Welt 400 Bestände mit neuen Startwerten (900101 bis 900500, `teile_runde3/`), mit unverändertem Code.
+`nachpruefung.R` fasst die sieben Welten ohne `schub` zusammen. Diese Auswertung war nicht vorab geplant; keine Regel und keine Tabelle der Hauptsimulation wurde geändert.

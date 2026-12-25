@@ -38,11 +38,13 @@ mack_index <- function(zuwachs, index, plan) {
    list(reserve = sum(z), se = m$gesamt[["se"]] / m$gesamt[["reserve"]] * sum(z), zahlungen = z, reserve_real = m$gesamt[["reserve"]])
 }
 
-# AR(1) für die Indexveränderung: x_t = mu + phi (x_{t-1} - mu) + eps
+# AR(1) für die Indexveränderung: x_t = mu + phi (x_{t-1} - mu) + eps. phi wird auf [0; 0,99] begrenzt, sonst läuft der Plan davon
 index_modell <- function(x) {
    n <- length(x); m <- lm(x[-1] ~ x[-n]); phi <- unname(coef(m)[2])
-   list(phi = phi, sigma = sqrt(sum(resid(m)^2) / (n - 3)), mu = unname(coef(m)[1] / (1 - phi)), n = n,
-        se_mu = sqrt(sum(resid(m)^2) / (n - 3) / n) / (1 - phi), letzte = x[n])
+   if (!is.finite(phi)) stop("Index ohne Schwankung: phi ist nicht schätzbar")
+   if (phi > .99) warning("phi über 0,99: Diese Reihe hat kein verlässliches langfristiges Mittel, den Index von Hand planen")
+   list(phi = min(.99, max(0, phi)), sigma = sqrt(sum(resid(m)^2) / (n - 3)), mu = unname(coef(m)[1] / (1 - phi)), n = n,
+        se_mu = sqrt(sum(resid(m)^2) / (n - 3) / n) / abs(1 - phi), letzte = x[n])
 }
 # Geplante Veränderungsraten der nächsten T Jahre nach diesem Modell. Der Baustein Inflation gilt nur, wenn der Best Estimate so plant
 index_plan <- function(m, T) m$mu + m$phi^seq_len(T) * (m$letzte - m$mu)

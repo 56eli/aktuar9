@@ -10,6 +10,10 @@ r <- lies("rueckvergleich_kurz"); tab("rueckvergleich", "lrrrr", "Horizont & Sti
 n <- lies("niveau"); n <- n[c(1:3, 5:6), ]; nam <- c("flach 3\\,\\%, Basis nominal (Vignette)", "flach 3\\,\\%, Basis bereinigt", "nach Modell, Basis bereinigt", "flach 3\\,\\%, Mack mit Inflation", "nach Modell, Mack bereinigt mit Inflation")
 tab("niveau", "lrrrrr", "& & \\multicolumn{2}{c}{über eigenem BE} & \\multicolumn{2}{c}{über 178,2}\\\\ Plan und Rechnung & BE & 95\\,\\% & 99,5\\,\\% & 95\\,\\% & 99,5\\,\\%",
    with(n, paste(nam, z(be), z(risiko_95), z(risiko_995), z(ueber_vignette_95), z(ueber_vignette_995), sep = " & ")))
+r <- lies("niveau_zeitraum"); tab("zeitraum", "lrrrrr", "Anpassung ab & Mittel in \\% & Best Estimate & 95 \\% darüber & 95-\\%-Quantil & 99,5-\\%-Quantil", with(r, paste(ab, z(mittel), z(be), z(risiko_95), z(quantil_95), z(quantil_995), sep = " & ")))
+r <- lies("sim_gepoolt"); r <- r[r$bestaende != "zusammen", ]; r$zelle <- paste0(z(r$ueber), " (", z(r$se), ")"); e <- r[r$q == .9, ]
+tab("gepoolt", "lrrrrr", "Bestände & Anzahl & 90\\,\\% & 95\\,\\% & 99\\,\\% & 99,5\\,\\%", paste(paste0(ifelse(e$bestaende == "neu", "neu", "Hauptsimulation"), ifelse(e$auswahl == "sieben Welten", ", alle", ", letzter Wert weit über dem Mittel")),
+   e$n, sapply(seq_len(nrow(e)), function(i) paste(r$zelle[r$bestaende == e$bestaende[i] & r$auswahl == e$auswahl[i]], collapse = " & ")), sep = " & "))
 u <- lies("sim_haupt"); f <- u[u$verfahren == "formel", ]; stern <- function(m, t) ifelse(is.na(t), "0", paste0(z(m, 0), " (", z(t), ")", ifelse(abs(m) >= 5 & abs(t) >= 2 & m * t > 0, "*", "")))
 g <- function(m) { x <- u[u$verfahren == m, ]; stern(x$mehr_als_formel, x$t) }
 tab("sim", "lrrrrrrrr", "& \\multicolumn{2}{c}{Standardabw.} & \\multicolumn{3}{c}{Überschreitung} & \\multicolumn{3}{c}{Mehrverlust}\\\\ Welt & Formel & Fehler & 95 & 99 & 99,5 & nur sicr & ohne Schätzf. & ohne Inflation",

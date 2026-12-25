@@ -30,9 +30,16 @@ t <- do.call(rbind, lapply(names(f), function(n) data.frame(rechnung = n, teil =
 q <- f$vignette$r$quantile$quantil; w <- log(1 + (f$modell$r$sd / Bm)^2); st <- f$modell$strom
 t <- rbind(t, data.frame(rechnung = "Modell stimmt", teil = paste("Überschreitung Vignettenquantil", Q), wert = 100 * (1 - pnorm((log(q / Bm) + w / 2) / sqrt(w)))),
    data.frame(rechnung = "Modell stimmt", teil = "Erwartungswert über Plan, Mio.", wert = sum(st * (exp(index_varianz(100, im$phi, im$sigma, se_mu = im$se_mu) / 2) - 1))),
-   data.frame(rechnung = "Index", teil = "Mittel 1989 bis 2023", wert = 100 * mean(x[as.character(F0:L0)]))); schreibe(t, "niveau_teile.csv"); print(t, digits = 4)
+   data.frame(rechnung = "Index", teil = "Mittel 1989 bis 2023", wert = 100 * mean(x[as.character(F0:L0)]))); t <- rbind(t, data.frame(rechnung = "modell", teil = "Zufall allein, Risiko 95 %", wert = reserverisiko_formel(f$modell$be[["gross"]], f$modell$sd[["zufall"]], .95)$quantile$risiko)); schreibe(t, "niveau_teile.csv"); print(t, digits = 4)
+# Derselbe Weg, das Indexmodell aber ab einem anderen Jahr angepasst: ändert Plan und Streuung
+im0 <- im; zr <- do.call(rbind, lapply(c(1960, 1970, 1980, 1985, 1989, 1995), function(von) { im <<- index_modell(x[names(x) >= von]); r <- rechne(index_plan(im, 250), TRUE); B <- sum(r$be); data.frame(ab = von, mittel = 100 * im$mu, phi = im$phi, be = B,
+   risiko_95 = r$r$quantile$risiko[2], quantil_95 = r$r$quantile$quantil[2], quantil_995 = r$r$quantile$quantil[4], anteil_inflation = 100 * (r$sd[["inflation"]] / r$r$sd)^2) })); im <- im0
+stopifnot(abs(zr$be[1] / Bm - 1) < 1e-9); schreibe(zr, "niveau_zeitraum.csv"); print(zr, digits = 4)
+fe <- do.call(rbind, lapply(1995:2018, function(y) do.call(rbind, lapply(c(5, 10), function(H) if (y + H <= L0) do.call(rbind, lapply(c("ab 1960", "35 Jahre"), function(f) { m <- index_modell(x[as.character((if (f == "ab 1960") 1960 else y - 34):y)])
+   data.frame(fenster = f, horizont = H, fehler = 100 * (mean(cumprod(1 + x[as.character(y + 1:H)])) / mean(cumprod(1 + index_plan(m, H))) - 1)) }))))))
+fe <- aggregate(fehler ~ fenster + horizont, fe, function(v) c(n = length(v), mittel = mean(v), rms = sqrt(mean(v^2)))); fe <- cbind(fe[1:2], fe$fehler); schreibe(fe, "rueckvergleich_fenster.csv"); print(fe, digits = 3)
 # Rückvergleich Inflation: Modell nur aus Werten bis zum Stichtag, gleichmäßiger Zahlungsstrom über H Jahre
-a <- do.call(rbind, lapply(1980:2018, function(y) { m <- index_modell(x[as.character(1960:y)]); m$phi <- min(.99, max(0, m$phi)); do.call(rbind, lapply(c(5, 10), function(H) if (y + H <= L0) {
+a <- do.call(rbind, lapply(1980:2018, function(y) { m <- index_modell(x[as.character(1960:y)]); do.call(rbind, lapply(c(5, 10), function(H) if (y + H <= L0) {
    c0 <- rep(1 / H, H); ist <- sum(c0 * cumprod(1 + x[as.character(y + 1:H)])); p <- cumprod(1 + index_plan(m, H)); fl <- sum(c0 * (1 + m$mu)^(1:H)); s <- inflation_sd(c0 * p, m$phi, m$sigma, m$se_mu) / sum(c0 * p)
    data.frame(stichtag = y, horizont = H, sd = 100 * s, z_modell = (ist / sum(c0 * p) - 1) / s, z_flach = (ist / fl - 1) / s) })) }))
 # Rückvergleich Basisschäden: Zahlungsverfahren real, 5 Jahre voraus. sd_mack: Mack allein auf Zahlungen; sd_mittel: Variationskoeffizient des Papers (Mittel mit dem Aufwand)
