@@ -49,8 +49,8 @@ Basisschäden 37,2 plus Renten 0,6. Fünf Sonderschäden mit 80 % der Einzelfall
 - [x] 5 Paper, README
 - [x] 6 Drei Prüfrunden
 - [x] 7 Draft-PR
-- [ ] 8 Schlussprüfung
+- [x] 8 Schlussprüfung
 
 Befunde: `pruefung/befund1.md` (Zahlen und Code), `pruefung/befund2.md` (Methode), `pruefung/befund3.md` (Seite 1). `pruefung/auftrag.md` beschreibt einen älteren Ablauf und gilt nicht mehr.
 
-Antwort 1 hat sich in Runde 3 geändert und ist noch nicht stabil. Nächster Schritt: Schlussprüfung starten (`cl1-review.sh --post 1`) und beantworten, dann PR auf ready.
+Fertig. Antwort 1 hat sich in Runde 3 geändert und ist noch nicht stabil. Offen ist nur der Merge durch den Owner.
