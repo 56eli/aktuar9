@@ -53,4 +53,4 @@ Basisschäden 37,2 plus Renten 0,6. Fünf Sonderschäden mit 80 % der Einzelfall
 
 Befunde: `pruefung/befund1.md` (Zahlen und Code), `pruefung/befund2.md` (Methode), `pruefung/befund3.md` (Seite 1). `pruefung/auftrag.md` beschreibt einen älteren Ablauf und gilt nicht mehr.
 
-Antwort 1 hat sich in Runde 3 geändert und ist noch nicht stabil. Nächster Schritt: Schlussprüfung beantworten, dann PR auf ready.
+Antwort 1 hat sich in Runde 3 geändert und ist noch nicht stabil. Nächster Schritt: Schlussprüfung starten (`cl1-review.sh --post 1`) und beantworten, dann PR auf ready.
