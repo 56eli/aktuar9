@@ -10,11 +10,11 @@
 
 ## Antwort in Kürze
 
-- **Überleiten:** nicht Quantile addieren, sondern Varianzen. Aus sicr kommt die Standardabweichung, die übrigen Bausteine kommen quadratisch dazu, am Ende steht ein Lognormalquantil um den gesamten Best Estimate. In den Beispieldaten von sicr werden aus 12 Mio. Risiko bei 95 % rund 47 Mio.
-- **Sonderschäden:** Best Estimate mal Variationskoeffizient eines Großschadens gleicher Klasse und gleichen Alters. **Basisschäden:** Standardfehler nach Mack.
+- **Überleiten:** nicht Quantile addieren, sondern Varianzen. Aus sicr kommt die Standardabweichung, die übrigen Bausteine kommen quadratisch dazu, am Ende steht ein Lognormalquantil um den gesamten Best Estimate. In den Beispieldaten von sicr werden aus 12 Mio. Risiko bei 95 % rund 47 Mio. Das gilt nur, wenn die geplanten 3 % Inflation der Erwartungswert sind. Folgt auch der Plan dem Inflationsmodell, steigt der Best Estimate von 178 auf 194 Mio., und das 95-%-Quantil liegt 69 Mio. über den 178.
+- **Sonderschäden:** Best Estimate mal Variationskoeffizient eines Großschadens gleicher Klasse und gleichen Alters. **Basisschäden:** Standardfehler nach Mack auf dem indexbereinigten Dreieck.
 - **Was fehlt:** im Beispiel vor allem die Inflation (67 % der Varianz, trifft alle Teile zugleich) und der Schätzfehler der Pools (14 %, größer als der Zufall, den sicr zeigt).
-- **Wie gut:** in künstlichen Beständen wird das 95-%-Quantil in vier von sechs Welten zu 5,3 bis 8,2 % überschritten (Soll 5; sicr allein 21 bis 31 %), bei überwiegend Basisschäden zu 10,5 %, bei unerkannter Schadeninflation zu 34 %. Der Schätzfehler verbessert die Quantile nur in einer von sechs Welten um mehr als die vorab festgelegten 5 %.
-- **Einfacher, fast so gut:** Macks Variationskoeffizient aus allen Zahlungen, dazu der Baustein Inflation, hat in vier von sechs Welten höchstens 5 % mehr Verlust.
+- **Wie gut:** in künstlichen Beständen wird das 95-%-Quantil in sieben von acht Welten zu 5,3 bis 7,8 % überschritten (Soll 5; sicr allein 21 bis 39 %), bei unerkannter Schadeninflation zu 35 %. Der Schätzfehler verbessert die Quantile nur dort um mehr als die vorab festgelegten 5 %, und ein pauschaler Aufschlag hilft ebenso. Im Rückvergleich bleibt ein Rest von rund 10 % der Zahlungen, den kein Baustein abdeckt.
+- **Einfacher, fast so gut:** Macks Variationskoeffizient aus allen Zahlungen, indexbereinigt, dazu der Baustein Inflation, hat in sieben von acht Welten höchstens 4 % mehr Verlust.
 - **Funktion:** `large_claims_error()` in `R/sicr_anbindung.R` berechnet den Schätzfehler ohne Simulation. Ein falsches Modell erkennt sie nicht; dafür stehen Szenarien im Paper.
 
 ## Benutzen
@@ -70,9 +70,10 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 | `analyse/bootstrap.R 1000` | Schätzfehler: Bootstrap ganzer Schäden | 7 Minuten |
 | `analyse/basis_sonder.R` | Basis- und Sonderschäden im Beispiel | Sekunden |
 | `analyse/beispiel.R` | Bausteine, Quantile, beide Wege | Sekunden |
+| `analyse/niveau.R` | Plan nach dem Modell, Basisschäden indexbereinigt, Rückvergleich von Inflation und Basisschäden | Sekunden |
 | `analyse/rueckvergleich.R`, `analyse/varianten.R`, `analyse/zusatz.R` | Rückvergleich, andere Einstellungen, Nebenrechnungen | Sekunden bis Minuten |
-| `sh analyse/sim_alle.sh` | künstliche Bestände, 6 Welten mal 1000, nach `analyse/plan.md` | etwa 1 Stunde |
-| `sh analyse/sim_weg_alle.sh`, dann `analyse/auswertung_weg.R` | Simulationsweg in denselben Beständen | etwa 4 Stunden |
+| `sh analyse/sim_alle.sh` | künstliche Bestände, 8 Welten mal 1000, nach `analyse/plan.md` | etwa 90 Minuten |
+| `sh analyse/sim_weg_alle.sh`, dann `analyse/auswertung_weg.R` | Simulationsweg in sechs Welten, Stand Runde 1; die Auswertung vergleicht mit `teile/runde1_*` | etwa 4 Stunden |
 | `analyse/auswertung.R`, `analyse/abbildungen.R`, `analyse/tabellen.R` | Auswertung, Abbildungen, Tabellen | Sekunden |
 
 `analyse/daten.R` und `analyse/welten.R` werden von den anderen Skripten geladen. Das PDF baut `.github/workflows/paper.yml`.
@@ -89,7 +90,9 @@ Aus dem Hauptverzeichnis, in dieser Reihenfolge. sicr 1.1.1 (`c0ad2ad`) muss ins
 ## Offen
 
 - Einjahressicht (Solvency II) und Netto nach Rückversicherung.
-- Schadeninflation über dem Index.
+- Schadeninflation über dem Index und gemeinsame Schwankungen der Großschäden.
+- Simulationsweg in den Welten `sprung` und `kalender`.
+- Einfluss der Einstellungen (Klassen, Tail) auf den Rückvergleich.
 - Eine fachliche Prüfung durch einen Aktuar.
 
 Text und Code stammen von Claude (KI). Die Quellen stehen im Paper.

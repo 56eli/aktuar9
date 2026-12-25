@@ -1,37 +1,57 @@
 "welt","baustein","verzerrung","fehler_sd","fehler_rms","vorhergesagt"
-"kette","Großschäden, nur Zufall",-1.038,21.54,21.554,8.9063
-"kette","Großschäden, mit Schätzfehler und Inflation",-1.038,21.54,21.554,23.14
+"kette","Großschäden, nur Zufall",-0.99153,21.507,21.519,8.8914
+"kette","Großschäden, mit Schätzfehler",-0.99153,21.507,21.519,13.489
+"kette","Großschäden, mit Schätzfehler und Inflation",-0.99153,21.507,21.519,23.092
 "kette","Sonderschäden",0.49274,13.569,13.571,12.39
-"kette","Basisschäden, Mack",-0.13684,5.5801,5.5789,4.1979
-"kette","Basisschäden, mit Inflation",-0.13684,5.5801,5.5789,4.8847
-"kette","gesamt",-0.68211,28.809,28.803,31.778
-"klein","Großschäden, nur Zufall",0.39761,9.7706,9.7738,4.9579
-"klein","Großschäden, mit Schätzfehler und Inflation",0.39761,9.7706,9.7738,9.9707
+"kette","Basisschäden nominal, mit Inflation",-0.13684,5.5801,5.5789,4.8847
+"kette","Basisschäden indexbereinigt, mit Inflation",-0.11773,4.75,4.7491,5.2402
+"kette","gesamt",-0.61652,28.761,28.753,31.811
+"klein","Großschäden, nur Zufall",0.41119,9.7634,9.7671,4.9497
+"klein","Großschäden, mit Schätzfehler",0.41119,9.7634,9.7671,7.7281
+"klein","Großschäden, mit Schätzfehler und Inflation",0.41119,9.7634,9.7671,9.9532
 "klein","Sonderschäden",0.36403,7.75,7.7546,7.1195
-"klein","Basisschäden, Mack",-0.12806,2.9601,2.9614,2.5059
-"klein","Basisschäden, mit Inflation",-0.12806,2.9601,2.9614,2.6595
-"klein","gesamt",0.63358,13.542,13.55,14.238
+"klein","Basisschäden nominal, mit Inflation",-0.12806,2.9601,2.9614,2.6595
+"klein","Basisschäden indexbereinigt, mit Inflation",-0.10976,2.7858,2.7865,2.9401
+"klein","gesamt",0.66546,13.479,13.488,14.282
 "ruhig","Großschäden, nur Zufall",-0.48953,13.567,13.569,8.6795
+"ruhig","Großschäden, mit Schätzfehler",-0.48953,13.567,13.569,13.134
 "ruhig","Großschäden, mit Schätzfehler und Inflation",-0.48953,13.567,13.569,13.134
 "ruhig","Sonderschäden",-0.43257,12.436,12.438,12.169
-"ruhig","Basisschäden, Mack",-0.0075867,4.2296,4.2275,4.0161
-"ruhig","Basisschäden, mit Inflation",-0.0075867,4.2296,4.2275,4.0161
-"ruhig","gesamt",-0.92968,19.028,19.041,18.35
-"stetig","Großschäden, nur Zufall",-0.3094,22.392,22.383,11.377
-"stetig","Großschäden, mit Schätzfehler und Inflation",-0.3094,22.392,22.383,23.317
+"ruhig","Basisschäden nominal, mit Inflation",-0.0075867,4.2296,4.2275,4.0161
+"ruhig","Basisschäden indexbereinigt, mit Inflation",-0.02222,4.2688,4.2667,4.4597
+"ruhig","gesamt",-0.94432,19.049,19.063,18.452
+"stetig","Großschäden, nur Zufall",-0.27106,22.35,22.34,11.356
+"stetig","Großschäden, mit Schätzfehler",-0.27106,22.35,22.34,18.864
+"stetig","Großschäden, mit Schätzfehler und Inflation",-0.27106,22.35,22.34,23.259
 "stetig","Sonderschäden",0.55,14.723,14.725,18.701
-"stetig","Basisschäden, Mack",-0.13856,5.7594,5.7582,4.0456
-"stetig","Basisschäden, mit Inflation",-0.13856,5.7594,5.7582,4.7239
-"stetig","gesamt",0.10204,29.976,29.961,33.198
-"basis","Großschäden, nur Zufall",0.49809,7.345,7.3582,3.7881
-"basis","Großschäden, mit Schätzfehler und Inflation",0.49809,7.345,7.3582,7.1115
+"stetig","Basisschäden nominal, mit Inflation",-0.13856,5.7594,5.7582,4.7239
+"stetig","Basisschäden indexbereinigt, mit Inflation",-0.11911,4.8524,4.8515,5.1455
+"stetig","gesamt",0.15983,29.664,29.65,33.225
+"basis","Großschäden, nur Zufall",0.50474,7.3434,7.3571,3.7834
+"basis","Großschäden, mit Schätzfehler",0.50474,7.3434,7.3571,5.9552
+"basis","Großschäden, mit Schätzfehler und Inflation",0.50474,7.3434,7.3571,7.1032
 "basis","Sonderschäden",0.052839,6.0136,6.0109,4.8828
-"basis","Basisschäden, Mack",-0.40533,16.117,16.115,8.0588
-"basis","Basisschäden, mit Inflation",-0.40533,16.117,16.115,12.632
-"basis","gesamt",0.14559,20.698,20.688,18.111
-"schub","Großschäden, nur Zufall",26.959,25.388,37.023,8.9063
-"schub","Großschäden, mit Schätzfehler und Inflation",26.959,25.388,37.023,23.14
+"basis","Basisschäden nominal, mit Inflation",-0.40533,16.117,16.115,12.632
+"basis","Basisschäden indexbereinigt, mit Inflation",-0.30047,11.624,11.622,13.133
+"basis","gesamt",0.25712,17.362,17.355,18.483
+"schub","Großschäden, nur Zufall",27.005,25.386,37.055,8.8914
+"schub","Großschäden, mit Schätzfehler",27.005,25.386,37.055,13.489
+"schub","Großschäden, mit Schätzfehler und Inflation",27.005,25.386,37.055,23.092
 "schub","Sonderschäden",6.7783,16.68,17.997,12.023
-"schub","Basisschäden, Mack",3.1013,6.0939,6.835,4.1787
-"schub","Basisschäden, mit Inflation",3.1013,6.0939,6.835,4.8747
-"schub","gesamt",36.838,34.675,50.579,31.578
+"schub","Basisschäden nominal, mit Inflation",3.1013,6.0939,6.835,4.8747
+"schub","Basisschäden indexbereinigt, mit Inflation",3.128,5.2959,6.1484,5.2503
+"schub","gesamt",36.912,34.431,50.466,31.616
+"sprung","Großschäden, nur Zufall",-0.48368,22.297,22.291,8.8269
+"sprung","Großschäden, mit Schätzfehler",-0.48368,22.297,22.291,13.321
+"sprung","Großschäden, mit Schätzfehler und Inflation",-0.48368,22.297,22.291,21.724
+"sprung","Sonderschäden",0.12734,13.41,13.404,12.196
+"sprung","Basisschäden nominal, mit Inflation",-0.27942,5.4467,5.4512,4.6507
+"sprung","Basisschäden indexbereinigt, mit Inflation",-0.050631,4.7293,4.7272,5.0454
+"sprung","gesamt",-0.40697,29.803,29.791,29.941
+"kalender","Großschäden, nur Zufall",-0.34432,24.136,24.126,8.9032
+"kalender","Großschäden, mit Schätzfehler",-0.34432,24.136,24.126,13.489
+"kalender","Großschäden, mit Schätzfehler und Inflation",-0.34432,24.136,24.126,23.095
+"kalender","Sonderschäden",0.87793,13.896,13.917,12.118
+"kalender","Basisschäden nominal, mit Inflation",-0.24142,5.5975,5.5999,4.8258
+"kalender","Basisschäden indexbereinigt, mit Inflation",-0.22175,4.9572,4.9597,5.2491
+"kalender","gesamt",0.31186,32.012,31.998,31.741

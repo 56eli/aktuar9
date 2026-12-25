@@ -10,7 +10,7 @@ Auswertung. Danach geändert: Sonderschäden mit leerem Pool bekommen einen Ersa
    Best Estimate als Mittelwert) wird das 95-%- und das 99-%-Quantil ungefähr so oft überschritten, wie es soll.
 3. Ohne Schätzfehler oder ohne Inflation reicht es nicht.
 
-**Ergebnis** (nach der Hauptsimulation eingetragen, Zahlen aus `sim_haupt.csv`, zu 4 aus `sim_weg.csv`):
+**Ergebnis** (Stand Runde 1; der aktuelle Stand steht am Ende dieser Datei. Zahlen aus `sim_haupt.csv`, zu 4 aus `sim_weg.csv`):
 
 | Vermutung | Ergebnis |
 |---|---|
@@ -95,3 +95,17 @@ Vermutungen 5 bis 7 stammen aus der Prüfung an 500 anderen Beständen je Welt (
 **24.12.2026, 23:33 UTC, Runde 2, vor den neuen Ergebnissen.** Beim Umbau gefunden: Spätschäden waren mit einem einzigen Faktor umindiziert, der nur bei gleichbleibender
 Inflation stimmt. Mit dem Plan nach dem Modell war ihr Best Estimate im Beispiel dadurch 0,7 Mio. zu hoch. Jetzt zählt der Index jedes Zahlungsjahrs. Ein begonnener Lauf
 mit dem alten Stand (4 von 80 Blöcken) wurde abgebrochen und gelöscht, ohne ihn auszuwerten. Der Vergleich mit dem Simulationsweg bleibt auf dem Stand von Runde 1 (`teile/runde1_*`).
+
+**25.12.2026, Ergebnis der Runde 2** (Zahlen aus `sim_haupt.csv`, `sim_flach.csv`, `sim_pauschal.csv`, `sim_weg.csv`)
+
+| Vermutung | Ergebnis |
+|---|---|
+| 1 | eingetreten, in jeder Welt |
+| 2 | gut nur in `kette` (95 %: 5,3 %); in sechs Welten etwas zu oft überschritten (6,2 bis 7,8 %), in `schub` gescheitert (34,8 %) |
+| 3, Inflation | eingetreten in sechs von sieben Welten mit Schwankung (6 bis 83 % mehr Verlust ohne sie), in `klein` knapp unter der Schwelle (4,9 %) |
+| 3, Schätzfehler | gescheitert: nur in `schub` über der Schwelle (10 %), dort nicht besser als der pauschale Aufschlag |
+| `basis`: `mack` genügt | gescheitert: 33 % mehr Verlust; mit Inflation und Indexbereinigung 1 % |
+| 4, Simulationsweg | nur in `schub`, dort schlechter als der pauschale Aufschlag (14 gegen 20 %). Die Empfehlung entfällt |
+| 5 | eingetreten: `basis_nominal` hat in `basis` 23 % mehr Verlust, sonst 0 bis 2,5 % mehr |
+| 6 | teilweise: nach der Regel in `klein`, `schub` und `sprung`, in `kette`, `stetig`, `basis` und `kalender` nicht belegt (je 133 Bestände) |
+| 7 | erster Teil gescheitert (nur 2,9 % besser, Schwelle 5 %), zweiter eingetreten (1,6 % Vorsprung vor dem pauschalen Aufschlag, unter der Schwelle) |

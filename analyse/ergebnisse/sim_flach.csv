@@ -1,0 +1,16 @@
+"welt","auswahl","n","abstand","be_fehlt_flach","be_fehlt_modell","ueber_95_flach","ueber_95_modell","mehrverlust_flach","t"
+"kette","alle",1000,0.053529,0.065358,-0.61652,5.9,5.3,2.6783,2.4791
+"kette","letzter Wert über 2 Punkte über dem Mittel",133,2.7476,13.074,-1.0308,10.526,5.2632,-3.0937,-0.58974
+"klein","alle",1000,0.053529,0.86269,0.66546,8.5,7.8,4.162,3.549
+"klein","letzter Wert über 2 Punkte über dem Mittel",133,2.7476,7.0261,2.4956,15.789,10.526,12.369,2.0358
+"ruhig","alle",1000,0,-0.94432,-0.94432,6.4,6.4,-2.8701e-05,-2.425
+"stetig","alle",1000,0.053529,0.68227,0.15983,7.1,6.2,2.663,1.9673
+"stetig","letzter Wert über 2 Punkte über dem Mittel",133,2.7476,13.389,1.8411,9.7744,4.5113,3.6535,0.48839
+"basis","alle",1000,0.053529,0.70191,0.25712,7.5,6.8,7.3536,3.7983
+"basis","letzter Wert über 2 Punkte über dem Mittel",133,2.7476,13.396,2.7882,16.541,9.0226,15.671,1.7563
+"schub","alle",1000,0.053529,37.592,36.912,35.7,34.8,6.8604,5.0378
+"schub","letzter Wert über 2 Punkte über dem Mittel",133,2.7476,57.184,43.077,48.872,33.083,43.673,7.2804
+"sprung","alle",1000,-0.067278,-0.54103,-0.40697,8.4,7.7,6.3885,5.0303
+"sprung","letzter Wert über 2 Punkte über dem Mittel",154,2.8996,20.856,8.8902,20.779,15.584,16.007,3.3015
+"kalender","alle",1000,0.053529,0.92009,0.31186,9.3,7.8,5.4398,3.7618
+"kalender","letzter Wert über 2 Punkte über dem Mittel",133,2.7476,19.085,5.3038,18.797,11.278,13.394,1.8351
