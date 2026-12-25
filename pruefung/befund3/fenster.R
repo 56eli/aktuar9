@@ -1,0 +1,4 @@
+# Welcher Anpassungszeitraum traf am echten Index besser? Stichtage 1995 bis 2018, Fenster: alles ab 1960 oder letzte 35 Jahre
+source("analyse/daten.R"); x <- with(indices_xmpl[indices_xmpl$Calendar_year<=2023,],setNames(Index_gross,Calendar_year))
+a <- do.call(rbind,lapply(1995:2018,function(y) do.call(rbind,lapply(c(5,10),function(H) if (y+H<=2023) do.call(rbind,lapply(c("ab 1960","35 Jahre"),function(f) { v <- x[as.character((if (f=="ab 1960") 1960 else y-34):y)]; m <- index_modell(v); m$phi <- min(.99,max(0,m$phi)); c0 <- rep(1/H,H); p <- sum(c0*cumprod(1+index_plan(m,H))); s <- inflation_sd(c0*cumprod(1+index_plan(m,H)),m$phi,m$sigma,m$se_mu)/p; i <- sum(c0*cumprod(1+x[as.character(y+1:H)])); data.frame(y,H,f,fehler=100*(i/p-1),z=(i/p-1)/s) }))))))
+print(aggregate(cbind(fehler,z)~f+H,a,function(v) round(c(n=length(v),mittel=mean(v),rms=sqrt(mean(v^2))),2)))
