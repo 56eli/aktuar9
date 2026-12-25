@@ -1,0 +1,35 @@
+"rechnung","teil","wert"
+"vignette","be gross",117.652348304258
+"vignette","be sonder",22.7682258515052
+"vignette","be basis",37.7525756167193
+"vignette","sd zufall",7.23570823708352
+"vignette","sd sonder",6.55627773736169
+"vignette","sd basis",6.606524099641
+"vignette","sd schaetz",9.84929351191089
+"vignette","sd inflation",21.7204729157603
+"vignette","Basis, Zahlungsverfahren",26.5109563582073
+"basis","be gross",117.652348304258
+"basis","be sonder",22.7682258515052
+"basis","be basis",39.2341684793034
+"basis","sd zufall",7.23570823708352
+"basis","sd sonder",6.55627773736169
+"basis","sd basis",6.81080535656299
+"basis","sd schaetz",9.84929351191089
+"basis","sd inflation",22.0550125601065
+"basis","Basis, Zahlungsverfahren",29.4741420833756
+"modell","be gross",128.836722347152
+"modell","be sonder",25.0981558436204
+"modell","be basis",40.1588584083704
+"modell","sd zufall",8.04203205016977
+"modell","sd sonder",7.26530677534854
+"modell","sd basis",6.8773955741941
+"modell","sd schaetz",11.0209121920452
+"modell","sd inflation",24.736047030908
+"modell","Basis, Zahlungsverfahren",31.3235219415096
+"Modell stimmt","Überschreitung Vignettenquantil 0.9",24.5995933039745
+"Modell stimmt","Überschreitung Vignettenquantil 0.95",14.9491964794341
+"Modell stimmt","Überschreitung Vignettenquantil 0.99",4.47618895548718
+"Modell stimmt","Überschreitung Vignettenquantil 0.995",2.62341234107404
+"Modell stimmt","Erwartungswert über Plan, Mio.",3.36594173288997
+"Index","Mittel 1989 bis 2023",2.10206543688289
+"modell","Zufall allein, Risiko 95 %",13.6393459114508

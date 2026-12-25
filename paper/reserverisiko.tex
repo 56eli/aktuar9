@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[ngerman]{babel}
+\usepackage[margin=2.5cm]{geometry}\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,microtype}
+\usepackage{float}\usepackage[hidelinks]{hyperref}\usepackage{icomma}
+\newtheorem{satz}{Satz}\newcommand{\E}{\mathbb{E}}\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\setlength{\belowcaptionskip}{.5em}\emergencystretch=3em\setlength{\parskip}{.45em}\setlength{\parindent}{0pt}
+\title{Vom Quantil der Großschadensimulation zum Reserverisiko\\[.3em]\large Sonderschäden, Basisschäden, Inflation und Modellfehler in sicr}
+\author{Claude (KI)}\date{Dezember 2026}
+\begin{document}\maketitle\vspace{-3.5em}\enlargethispage{\baselineskip}
+
+\section*{Antworten in Kürze}
+\begin{enumerate}\setlength{\itemsep}{0em}
+\item \textbf{Wie komme ich vom sicr-Quantil zum gesamten Reserverisiko?} Varianzen addieren, nicht Quantile: aus sicr nur die Standardabweichung nehmen, die der fehlenden Bausteine quadratisch dazu, dann ein Lognormalquantil um den gesamten Best Estimate (\emph{Formelweg}, Abschnitt~\ref{sec:tun}). Im Beispiel von sicr liegt das 95-\%-Quantil so \textbf{53~Mio.} über dem Best Estimate von 194~Mio.; der Zufall der Großschäden allein gäbe 14~Mio. \emph{Schwächster Punkt:} der geplante Index. Je nachdem, ab welchem Jahr man ihn anpasst, sind es 42 bis 60~Mio.\ (Tabelle~\ref{tab:zeit}).
+\item \textbf{Sonder- und Basisschäden?} Als eigene Bausteine dazunehmen. Sonderschäden: Best Estimate mal Variationskoeffizient eines Großschadens gleicher Klasse und gleichen Alters. Basisschäden: Standardfehler nach Mack, gerechnet auf dem \emph{indexbereinigten} Dreieck. Im Beispiel haben beide je rund 7~Mio.\ Standardabweichung. \emph{Schwächster Punkt:} Bei den Basisschäden liegen Zahlungs- und Aufwandsverfahren rund 17~Mio.\ auseinander; das ist nicht sicher abgedeckt.
+\item \textbf{Was fehlt bei den Großschäden?} Die Inflation als \emph{einen} Baustein für die ganze Reserve ansetzen, denn sie trifft alle Teile zugleich, und den Schätzfehler der Pools ergänzen. Im Beispiel macht die Inflation \textbf{68\,\%} der gesamten Varianz aus, der Schätzfehler 14\,\%. \emph{Schwächster Punkt:} Im Rückvergleich zahlten die Großschäden über fünf Jahre nur rund 90\,\% des Vorhergesagten. Das deckt kein Baustein.
+\item \textbf{Modellfehler als Funktion?} Für den \emph{Schätzfehler} \texttt{large\_claims\_error()} aufrufen, ohne Simulation; im Beispiel 11~Mio.\ Standardabweichung. Den \emph{Strukturfehler}, also ein falsches Modell, als Szenario danebenstellen: Andere vertretbare Einstellungen verschieben den Best Estimate der Großschäden im Beispiel um $-8$ bis $+17$~Mio.\ (Plan der Vignette). \emph{Schwächster Punkt:} Ob das Modell falsch ist, kann die Funktion nicht erkennen.
+\end{enumerate}
+\textbf{Noch nicht stabil:} Antwort~1 hat sich in der letzten Prüfrunde geändert. Vorher standen dort 47~Mio., gerechnet mit den flachen 3\,\% Inflation der Vignette statt wie empfohlen.
+
+\textbf{Wie weit trägt das?} Geprüft an je 1000 künstlichen Beständen in acht Welten. In sieben davon wird das 95-\%-Quantil zusammen zu 6,9\,\% überschritten, bei hoher letzter Inflation wie im Beispiel zu 9,5\,\%, das 99,5-\%-Quantil zu 1,4\,\%. In der achten steigen die Schäden unerkannt: 35 statt 5\,\%.
+
+\textbf{Was unsere eigene Schwelle verfehlt:} \glqq Besser\grqq\ sollte mindestens 5\,\% weniger Quantilsverlust heißen (ein Gütemaß, kein Geldbetrag). Der Schätzfehler schafft das nur in einer Welt, und dort hilft ein pauschaler Aufschlag ebenso.
+
+\textbf{Einfacher geht es fast so gut:} Macks Variationskoeffizient aus \emph{allen} Zahlungen, indexbereinigt, dazu nur die Inflation: in sieben Welten höchstens rund 5\,\% mehr Quantilsverlust. Im Beispiel gibt er 50 statt 53~Mio.
+
+Alle Beträge sind brutto, undiskontiert und auf Endschadenbasis, nicht auf Einjahressicht.
+
+\section{Was sicr zeigt und was nicht}
+sicr~1.1.1 zieht für jeden offenen Großschaden Jahr für Jahr eine Zeile (Zahlung und neue Reserveklasse) aus dem Pool seines Entwicklungsjahrs und seiner Klasse. \texttt{sicr()} gibt nur Mittelwerte zurück, die Verteilung kommt aus \texttt{sicr\_series()}. Beim Ablesen der Quantile ist zu beachten:
+\begin{itemize}\setlength{\itemsep}{0em}
+\item In der Voreinstellung fehlen Spätschäden (\texttt{drop\_ibnr\_claims = TRUE}) und Renten (nur \texttt{Claim\_payments}). Nötig sind \texttt{drop\_ibnr\_claims = FALSE} und die Spalte \texttt{Gross\_sum}.
+\item Zufällig sind Verlauf und Todesjahr. Fest sind die Pools (kein Schätzfehler), der Index (keine Inflationsunsicherheit) und die \emph{Zahl} der Spätschäden.
+\item Sonderschäden und Basisschäden sind Punktschätzungen.
+\end{itemize}
+Mack (1993) zerlegt den Fehler einer Reserve in Zufalls- und Schätzfehler und lässt den Spezifikationsfehler ausdrücklich außen vor. Die australische Arbeitsgruppe zu Risikomargen (Marshall u.\,a.\ 2008) trennt unabhängiges Risiko von systemischem, das innere (Modellwahl) vom äußeren (künftige Trends). Die DAV-Arbeitsgruppe (2025) nimmt die Unsicherheit der Einzelschadenreserve aus der Simulation und behandelt die Parameter über Sensitivitäten: \glqq Grundsätzlich sollte jeder Parameter einer Sensitivitätsanalyse unterzogen werden\grqq. Rosenlund (2012, nur Kurzfassung gelesen) zieht ganze Schadenhistorien mit Zurücklegen; das ist hier die Gegenprobe zum Schätzfehler.
+
+\section{Theorie}
+\begin{satz}[Zerlegung]\label{s:zer} Sei $R$ die künftige Zahlung und $m=\E[R\mid\mathcal D]$ ihr wahrer Erwartungswert, gegeben die Vergangenheit $\mathcal D$. Für jede aus $\mathcal D$ berechnete Schätzung $\hat m$ gilt
+\[\E\bigl[(R-\hat m)^2\bigr]=\underbrace{\E\Var(R\mid\mathcal D)}_{\text{Zufall}}+\underbrace{\E(m-\hat m)^2}_{\text{Schätzfehler und Strukturfehler}}.\]
+Für $R=\sum_j R_j$ und $\hat m=\sum_j\hat m_j$ addieren sich die Zufallsvarianzen, wenn die $R_j$ gegeben $\mathcal D$ unkorreliert sind, und die übrigen Teile, wenn die Fehler $m_j-\hat m_j$ unkorreliert und im Mittel null sind.\end{satz}
+\begin{proof} $R-\hat m=(R-m)+(m-\hat m)$. Der zweite Summand ist $\mathcal D$-messbar und $\E[R-m\mid\mathcal D]=0$, also verschwindet das gemischte Glied. Der Rest ist die Varianz einer Summe unkorrelierter Größen.\end{proof}
+Ob die Bausteine unkorreliert sind, ist eine Annahme. Verletzt ist sie bei der Inflation, die alle Teile trifft; deshalb ist sie \emph{ein} Baustein für die ganze Reserve (Satz~\ref{s:inf}).
+
+\begin{satz}[Zufallsfehler der Kette]\label{s:kette} Ein Schaden ziehe im künftigen Jahr $t$ aus dem Pool $q$ gleichverteilt eine Zeile $i$ mit Zahlung $z_i$ (samt Umrechnung mit Index und Tailfaktor) und Folgepool $q'(i)$. Dann gilt für Erwartungswert $v_t(q)$ und Varianz $u_t(q)$ aller Zahlungen ab $t$
+\[v_t(q)=\overline{z_i+v_{t+1}(q'(i))},\qquad u_t(q)=\overline{\bigl(z_i+v_{t+1}(q'(i))\bigr)^2}-v_t(q)^2+\overline{u_{t+1}(q'(i))},\]
+mit Querstrich als Mittel über die Zeilen von $q$ und $v=u=0$ nach dem Tailende. Über unabhängige Schäden addieren sich die $u$.\end{satz}
+\begin{proof} Erwartungswert und Varianz, bedingt auf die gezogene Zeile: $\Var(X)=\Var(\E[X\mid i])+\E\Var(X\mid i)$, rückwärts ab dem Tailende.\end{proof}
+Renten zählen mit Erwartungswert und Varianz ihrer Laufzeit zur Zahlung. Ist die Zahl der Spätschäden Poisson-verteilt mit Mittel $N$ und jeder Betrag wie $W$, ist ihre Varianz $N\,\E[W^2]$ statt $N\Var W$ bei fester Zahl.
+
+\begin{satz}[Einfluss einer Poolzeile]\label{s:ein} Sei $B$ der Best Estimate aller Schäden und $o_t(q)$ die erwartete Zahl der Züge aus Pool $q$ im Jahr $t$. Erhält Zeile $i$ eines Pools mit $n_q$ Zeilen das Gewicht $1+\varepsilon$ statt 1, ändert sich $B$ in erster Ordnung um $\varepsilon\,\psi_i$ mit
+\[\psi_i=\frac1{n_q}\sum_t o_t(q)\,\bigl(z_{i,t}+v_{t+1}(q'(i))-v_t(q)\bigr).\]\end{satz}
+\begin{proof} Schreibe $v=r+Pv$ über alle Paare (Jahr, Pool), $r$ die mittleren Zahlungen, $P$ die Übergänge, also $B=a^\top v$ mit den Startanzahlen $a$. Aus $dv=dr+dP\,v+P\,dv$ folgt $dB=a^\top(I-P)^{-1}(dr+dP\,v)$, und $a^\top(I-P)^{-1}$ sind die erwarteten Besuche $o$. Das neue Gewicht verschiebt das Mittel des Pools $q$ um $\frac{\varepsilon}{n_q}(z_i+v(q'(i))-v(q))$ in erster Ordnung.\end{proof}
+\textbf{Schätzfehler (Näherung).} Sind die Schäden $c$ unabhängig, ist $\Var(\hat m)\approx\sum_c\bigl(\sum_{i\in c}\psi_i\bigr)^2$, jede Zeile mit $n_q/(n_q-1)$ in der Varianz korrigiert (Spätschäden: Beitrag der Vorlage dazu). Summiert wird je Schaden, weil dessen Zeilen zusammenhängen; je Zeile kämen im Beispiel nur 8,2 statt 9,8~Mio.\ heraus. Das ist die übliche Linearisierung, kein exakter Satz.
+
+\emph{Faustregel.} Ziehen $N$ offene Schäden einmal aus einem Pool mit $n$ Zeilen und Varianz $s^2$, ist der Zufall $Ns^2$ und der Schätzfehler $N^2s^2/n$, das Verhältnis also $N/n$. \textbf{Der Schätzfehler überwiegt, sobald mehr offene Schäden auf einen Pool zugreifen, als er Zeilen hat.} Im Beispiel ist die Schätzvarianz 1,9-mal so groß wie die Zufallsvarianz. Das liegt nur zum Teil an den Zügen (offene Schäden ziehen jede Poolzeile im Mittel, gewichtet mit den Zügen, 3,3-mal); wären die Zeilen eines Schadens unabhängig, wäre es das 1,3-Fache. Mehr Simulationsläufe ändern daran nichts.
+
+\begin{satz}[Inflation]\label{s:inf} Seien $c_t$ die erwarteten Zahlungen \emph{aller} indexabhängigen Teile zum geplanten Index und $G_t$ das Verhältnis von wahrem zu geplantem Index, gemeinsam lognormal mit $\E G_t=1$ und $\Cov(\ln G_s,\ln G_t)=V_{st}$. Dann ist
+\[\Var\Bigl(\sum_t c_tG_t\Bigr)=\sum_{s,t}c_sc_t\bigl(e^{V_{st}}-1\bigr).\]
+Sind die Zahlungen selbst zufällig mit Mittel $c_t$, Kovarianz $K_{st}$ und unabhängig von $G$, kommt $\sum_{s,t}K_{st}e^{V_{st}}$ dazu.\end{satz}
+\begin{proof} $\E[G_sG_t]=e^{V_{st}}$ bei $\E G_t=1$. Mit $\E[X_sX_t]=K_{st}+c_sc_t$ folgt $\Var(\sum X_tG_t)=\sum(K_{st}+c_sc_t)e^{V_{st}}-\sum c_sc_t$.\end{proof}
+\textbf{$\E G_t=1$ ist eine Bedingung an den Plan:} Der geplante Index muss der Erwartungswert sein. Wer die Streuung aus dem Modell nimmt, aber ein anderes Niveau plant, legt das Quantil um die falsche Mitte.
+
+Quadratisch addieren setzt $e^{V_{st}}$ im Zusatzglied gleich eins und ist bei $V\ge0$ und $K\ge 0$ etwas zu niedrig. Folgt die Veränderungsrate $x_t=\mu+\varphi(x_{t-1}-\mu)+\varepsilon_t$ mit Streuung $\sigma$, ist $V=\sigma^2MM^\top+\mathrm{se}_\mu^2\,(st)_{s,t}$, $M_{ts}=(1-\varphi^{t-s+1})/(1-\varphi)$ für $s\le t$ (mit $\ln(1+x)\approx x$). Der zweite Teil ist die Unsicherheit des langfristigen Mittels, sie wächst mit dem Quadrat der Zeit.
+
+\begin{satz}[Quantile addieren]\label{s:qu} Für unabhängige normalverteilte Teile ist die Summe der Einzelrisiken $z_\alpha\sum_js_j$, das Risiko der Summe $z_\alpha\bigl(\sum_js_j^2\bigr)^{1/2}$; für $z_\alpha>0$ ist die Summe nie kleiner.\end{satz}
+\begin{proof} $\bigl(\sum s_j\bigr)^2=\sum s_j^2+\sum_{i\neq j}s_is_j\ge\sum s_j^2$.\end{proof}
+Im Beispiel wären es 54,8 statt 26,6~Mio.\ Standardabweichung. Umgekehrt darf man die Inflation nicht je Teil quadratisch addieren: Das gäbe 13,8 statt 21,7~Mio.
+
+\section{Die Überleitung in Schritten}\label{sec:tun}
+Mit unverändertem sicr~1.1.1 und den Funktionen in \texttt{R/} (Base-R; ausführbar im README):
+\begin{enumerate}\setlength{\itemsep}{0em}
+\item \textbf{Index planen.} \texttt{index\_modell()} an die Indexhistorie anpassen und die künftigen Indexwerte mit \texttt{index\_plan()} füllen: Der Index läuft vom letzten Wert zum langfristigen Mittel zurück. Wer anders plant, etwa flach 3\,\%, muss begründen, warum das der Erwartungswert ist. Den Anpassungszeitraum nennen und mindestens einen zweiten rechnen (Tabelle~\ref{tab:zeit}). \emph{Die Indextabelle muss genau 250 Jahre nach dem Stichtag enden:} \texttt{sicr()} liest immer ihre letzten 250 Zeilen. \texttt{indices\_xmpl} endet 2273 und passt nur zum Stichtag 2023; bei Stichtag 2020 rechnete sicr mit der ungekürzten Tabelle ohne Warnung um drei Jahre verschoben (\texttt{pruefung/befund3.md}, Fund~5). \texttt{large\_claims\_error()} warnt in diesem Fall.
+\item \textbf{Großschäden.} \texttt{large\_claims\_error()} mit denselben Objekten wie \texttt{sicr()} aufrufen. Es liefert Best Estimate, Zufallsfehler der bekannten Schäden, Zufallsfehler der Spätschäden mit Poisson-Anzahl und Schätzfehler. Die Funktion nimmt für alle Pools denselben Zeitraum und keine Ausreißergrenzen; wer in sicr \texttt{years\_for\_ibnr\_pools} abweichend oder \texttt{lower\_/upper\_outlier\_limit} setzt, bekommt einen anderen Best Estimate als dort. Wer nur \texttt{sicr\_series()} hat, nimmt dessen Standardabweichung; Schätzfehler und zufällige Spätschadenzahl fehlen dann.
+\item \textbf{Sonderschäden.} Je Schaden Best Estimate mal \texttt{sonder\_vk()}, quadratisch addiert. Weiß der Sachbearbeiter mehr, gehen dessen Szenarien vor.
+\item \textbf{Basisschäden.} \texttt{mack\_index()} auf das Dreieck ohne Großschäden: Mack auf indexbereinigten Zahlungen, danach mit dem geplanten Index hochgerechnet. Auf dem nominalen Dreieck schriebe Mack die vergangene Inflation fort, der Baustein Inflation misst aber die Abweichung vom Plan. Mittelt der Best Estimate wie in sicr Zahlungs- und Aufwandsverfahren, ist das Mittel der beiden Standardfehler eine Obergrenze für den des Mittels (Minkowski-Ungleichung).
+\item \textbf{Inflation.} Die Zahlungsströme \emph{aller} indexabhängigen Teile addieren und \texttt{inflation\_sd()} einmal darauf anwenden.
+\item \textbf{Zusammenführen.} \texttt{reserverisiko\_formel()}. Eine Gegenprobe ist der \emph{Simulationsweg}: \texttt{reserverisiko()} verbindet die Läufe aus \texttt{sicr\_series()} Lauf für Lauf mit den anderen Bausteinen. Bessere Quantile gibt er nicht belegt (Abschnitt~\ref{sec:welten}).
+\item \textbf{Strukturfehler.} Einstellungen variieren (Tabelle~\ref{tab:var}) und als Szenarien neben das Ergebnis stellen.
+\end{enumerate}
+\textbf{Übernahme in sicr:} \texttt{schaetzfehler.R} und \texttt{sicr\_anbindung.R} nach \texttt{R/} kopieren, \texttt{large\_claims\_error()} exportieren. Neue Pakete sind nicht nötig, bestehende Funktionen bleiben unverändert.
+
+\section{Beispieldaten}
+Zuerst rechnen wir mit dem Plan der Vignette (flach 3\,\%, Basisschäden nominal), damit die Zahlen mit sicr vergleichbar sind, danach mit dem Plan nach dem Modell (Tabelle~\ref{tab:niv}). Es gelten die Einstellungen der Vignette (Schwelle 400~Tsd., 5 Klassen, Pools 2014 bis 2023, Tail 17 bis 50, fünf Sonderschäden). Die Formeln treffen 2000 Läufe des unveränderten \texttt{sicr\_series()}: Best Estimate der bekannten Schäden 99,0 gegen 99,1~Mio.\ (0,8 Standardfehler), der Spätschäden 18,6 gegen 18,8 (1,6), Zufallsfehler der bekannten Schäden 6,06 gegen 5,98 ($-0,8$). In sicr sind bekannte und späte Schäden leicht korreliert (0,15), weil simulierte bekannte Schäden als Vorlage der Spätschäden dienen. Die Formel rechnet sie unabhängig, dafür mit zufälliger Anzahl der Spätschäden; zusammen ergibt das fast dieselbe Streuung (7,24 gegen 7,26).
+
+\begin{figure}[htb]\centering\includegraphics{abb/abb1.pdf}
+\caption{Beispiel, Plan der Vignette: Standardabweichung je Baustein. Blau zeigt sicr (die Spätschäden hier mit zufälliger Anzahl), orange fehlt.}\label{fig:bau}\end{figure}
+
+\begin{table}[H]\centering\small\caption{Beispiel, Plan der Vignette: Risiko (Quantil minus Best Estimate) in Mio., Bausteine nacheinander dazu.}\label{tab:q}
+\input{tab_quantile}\end{table}
+Der gesamte Best Estimate ist 178~Mio. Der Zufall der Großschäden hat 7,2~Mio.\ Standardabweichung (mit zufälliger Spätschadenzahl), der Schätzfehler der Pools 9,8~Mio., die Inflation 21,7~Mio.; wäre das langfristige Mittel der Inflation bekannt, wären es 17,0~Mio. Weit außen gibt die Simulation aller Bausteine mehr als die Formel.
+
+\textbf{Schätzfehler.} 1000 Bootstrap-Stichproben ganzer Schäden, jeweils mit neuen Pools und neuem Spätschadenmodell, streuen mit 10,0~Mio.\ ($\pm0,2$); die Formel gibt bei gleicher Rechnung 10,0. Zehn von 934 Schäden tragen 48\,\% der Schätzvarianz, ohne ihre Beiträge blieben 7,1~Mio. Die Zahl beschreibt also auch, wie sehr der Best Estimate an wenigen Schäden hängt.
+
+\textbf{Inflation.} Der Beispielindex hat 1960 bis 2023 ein Mittel von 3,0\,\%, $\varphi=0,82$, $\sigma=1,1\,\%$, $\mathrm{se}_\mu=0,8\,\%$. Bei festem Plan von 3\,\% ändern andere Zeiträume das Risiko wenig (Tabelle~\ref{tab:inf}); folgt der Plan dem Modell, ändern sie Niveau und Risiko deutlich (Tabelle~\ref{tab:zeit}). Die Vignette plant ab 2024 flach 3\,\%, der letzte Wert ist 5,9\,\%. Läuft der Index nach dem angepassten Modell zurück, steigt der Best Estimate um 15~Mio., mit einer Anpassung ab 1989 (Mittel 2,1\,\%) nur um 4~Mio.
+
+\begin{table}[H]\centering\small\caption{Beispiel: Inflation unter verschiedenen Annahmen, Mio. Letzte Spalte: Änderung des Best Estimate, wenn der Plan der Modellprognose statt 3\,\% folgt.}\label{tab:inf}
+\input{tab_inflation}\end{table}
+
+\textbf{Das Niveau gehört dazu.} Tabelle~\ref{tab:niv} plant den Index nach dem Modell und rechnet das Zahlungsverfahren der Basisschäden indexbereinigt. Der Best Estimate steigt um 16~Mio.: 1,5 durch die Bereinigung, 14,4 durch den Plan. (Die 15,4 in Tabelle~\ref{tab:inf} verschieben alle Teile; hier bleibt das Aufwandsverfahren unverändert, weil seine Einzelreserven schon Inflation enthalten.) Stimmt das Modell, wird das 95-\%-Quantil der Vignettenrechnung nicht zu 5, sondern zu 15\,\% überschritten, das 99,5-\%-Quantil zu 2,6\,\%. Der Plan folgt den mittleren Raten; der Erwartungswert liegt im Beispiel noch 3,4~Mio.\ darüber.
+
+\begin{table}[H]\centering\small\caption{Beispiel: Best Estimate (BE) und Quantile je nach Plan, Mio. Rechts der Abstand zum Best Estimate der Vignette.}\label{tab:niv}
+\setlength{\tabcolsep}{4pt}\input{tab_niveau}\end{table}
+
+\textbf{Der Anpassungszeitraum ist eine Entscheidung.} Er bestimmt auf dem empfohlenen Weg Plan und Streuung zugleich (Tabelle~\ref{tab:zeit}): Das 95-\%-Quantil liegt zwischen 222 und 254~Mio. Welcher Zeitraum besser ist, sagt der echte Index nicht sicher. An den Stichtagen 1995 bis 2013 verfehlte die Anpassung ab 1960 den Index der nächsten zehn Jahre um 5,1\,\% (RMS), eine über die letzten 35 Jahre um 4,2\,\%; beide sagten im Mittel zu viel voraus. Wir rechnen ab 1960, weil das die ganze Reihe ist, nicht weil es belegt besser wäre.
+
+\begin{table}[H]\centering\small\caption{Beispiel, empfohlener Weg: Indexmodell ab verschiedenen Jahren bis 2023 angepasst, Mio.}\label{tab:zeit}
+\input{tab_zeitraum}\end{table}
+Am echten Index passt der Plan nach dem Modell besser als ein flacher. An den Stichtagen 1980 bis 2018, jeweils nur mit den Werten bis dahin, ist der Fehler in Einheiten der vorhergesagten Streuung (RMS, Soll 1) über fünf Jahre 0,81 und über zehn 0,87, mit flachem Plan 1,12 und 1,07. Der Baustein ist dort also eher zu groß als zu klein. Die Inflation lag im Mittel unter dem Plan ($-0,44$ und $-0,64$ Streuungen), und die Fenster überlappen stark.
+
+\textbf{Sonderschäden.} Der Variationskoeffizient liegt je Schaden bei rund 65\,\%. Die Klassenwerte (64 bis 68\,\%) sind eher vorsichtig: 23 Reserven über 2~Mio.\ an fünf früheren Stichtagen liefen über fünf Jahre im Mittel auf 93\,\% der Reserve ab, Streuung 43\,\%. Darin zählt die Restreserve noch als richtig, und einige Schäden kommen mehrfach vor.
+
+\textbf{Basisschäden.} Mack gibt auf Zahlungen nominal 26,5~Mio.\ mit Standardfehler 1,7, auf Aufwand 47,8 mit 11,5. Indexbereinigt sind es auf Zahlungen 29,5~Mio.\ mit 3\,\% und 31,3 mit dem Plan nach dem Modell. sicr mittelt beide. Der Abstand von 21~Mio.\ ist größer als jeder der beiden Standardfehler: \textbf{Bei den Basisschäden ist hier die Wahl des Verfahrens das Hauptrisiko}, und die 6,6~Mio.\ decken es nicht sicher ab. An 14 früheren Stichtagen verfehlte das bereinigte Zahlungsverfahren die nächsten fünf Jahre um 10,4\,\% (RMS). Mack auf Zahlungen allein sagt nur 5,8\,\% voraus, das Mittel mit dem Aufwandsverfahren im Beispiel 17,8\,\%.
+
+\begin{table}[H]\centering\small\caption{Strukturfehler: Best Estimate der Großschäden (bekannt und spät) bei anderen Einstellungen, Mio.}\label{tab:var}
+\input{tab_varianten}\end{table}
+Tailende 40 verdoppelt Zufall und Schätzfehler wegen einer einzigen Zahlung: 280~Tsd.\ im Entwicklungsjahr 40, geteilt durch den Tailfaktor 0,042, werden zu 6,7~Mio. Ohne sie wäre der Best Estimate wie bei Tailende 38 um 8~Mio.\ niedriger als in der Vignette, nicht um 10~Mio.\ höher. Ein Pool aus 20 Jahren hebt vor allem die Spätschäden.
+
+\subsection*{Rückvergleich}
+Für jeden Stichtag von 1998 bis 2022 schätzen wir nur aus den damals vorhandenen Daten die Zahlungen der bekannten Großschäden für das nächste Jahr und die nächsten fünf Jahre und vergleichen mit den eingetretenen, beides in Preisen von 2022 (ohne Renten, Inflation also ausgeblendet; Abbildung~\ref{fig:rv}).
+
+\begin{table}[H]\centering\small\caption{Rückvergleich. RMS: Wurzel des mittleren Quadrats von Fehler durch vorhergesagte Standardabweichung, Soll 1.}\label{tab:rv}
+\input{tab_rueckvergleich}\end{table}
+Der Schätzfehler verbessert die Vorhersage, reicht aber nicht ganz. Was über fünf Jahre bleibt, entspricht rund 10\,\% der Zahlungen und zeigt fast immer in dieselbe Richtung: Eingetreten sind 90\,\% des Best Estimate. Die Richtung hält, die Größe nicht: Ohne die zehn am stärksten überschätzten Schäden bleiben 2\,\%, ohne die zehn am stärksten unterschätzten 16\,\%, ohne die zehn mit der größten Abweichung überhaupt 12\,\%. Die Pools haben also zu viel vorhergesagt, vermutlich weil sich das Zahlungsverhalten änderte. Die Fünfjahresfenster überlappen (Autokorrelation 0,65); es sind eher vier unabhängige Beobachtungen als 21. Ob das Ausmaß typisch ist, können diese Daten nicht entscheiden. Eine solche gemeinsame Schwankung ist kein Baustein des Formelwegs; als Sensitivität kann man 10\,\% des Best Estimate der Großschäden quadratisch dazunehmen (Abschnitt~\ref{sec:welten}).
+
+\begin{figure}[htb]\centering\includegraphics{abb/abb3.pdf}
+\caption{Rückvergleich je Stichtag. Flächen: $\pm2$ Standardabweichungen, blau nur Zufall, orange mit Schätzfehler.}\label{fig:rv}\end{figure}
+
+\section{Künstliche Bestände mit bekannter Zukunft}\label{sec:welten}
+Der Plan stand vor der Hauptsimulation fest (\texttt{analyse/plan.md}). Je Welt 1000 Bestände, jeder mit eigener Vergangenheit, aus der alles neu geschätzt wird, auch das Indexmodell. In \emph{kette} gilt das Modell von sicr, \emph{klein} hat ein Drittel der Schäden, \emph{ruhig} keine Inflationsschwankung. In \emph{stetig} hängen Zahlungen an der stetigen Reserve, das Klassenmodell ist also falsch. \emph{basis} besteht überwiegend aus Basisschäden. In \emph{schub} steigen die Schäden ab dem Stichtag jährlich 1,5\,\% schneller als der Index, was keine Vergangenheit verrät. Diese sechs folgen dem Inflationsmodell, das wir anpassen, und haben unabhängige Schäden. Deshalb kamen später zwei dazu: In \emph{sprung} springt die Inflation zwischen zwei Niveaus, in \emph{kalender} schwanken alle Großschäden real gemeinsam (3\,\% je Jahr). Der Plan folgt überall dem geschätzten Modell. Einfachster Gegner ist Macks Variationskoeffizient aus dem Dreieck \emph{aller} Zahlungen, angewandt auf denselben Best Estimate. Nachträglich, als die übrigen Ergebnisse schon bekannt waren, kam Mack \emph{mit} dem Baustein Inflation dazu, weil Mack allein ein schwacher Gegner ist, zuletzt auch mit indexbereinigtem Dreieck. Hauptmaß ist der mittlere Quantilsverlust bei 90, 95, 99 und 99,5\,\%, \glqq besser\grqq\ heißt mindestens 5\,\% und zwei gepaarte Standardfehler.
+
+\begin{table}[H]\centering\small\caption{Künstliche Bestände: vorhergesagte Standardabweichung des Formelwegs gegen tatsächlichen Fehler (Mio.), Überschreitung der Quantile in \%, Mehrverlust gegenüber dem Formelweg in \% (in Klammern Standardfehler-Vielfache; * = Unterschied nach Plan belegt).}\label{tab:sim}
+\setlength{\tabcolsep}{3.5pt}\input{tab_sim}\end{table}
+
+\begin{figure}[htb]\centering\includegraphics{abb/abb2.pdf}
+\caption{Wie oft das Quantil tatsächlich überschritten wird, Bausteine nacheinander dazu.}\label{fig:sim}\end{figure}
+
+\textbf{Das trägt:} Der Formelweg ist in jeder Welt besser als das Risiko aus sicr allein (Mehrverlust 62 bis 223\,\%) und als Mack allein auf alle Zahlungen (9 bis 119\,\%). Ohne den Baustein Inflation steigt der Verlust in allen Welten mit schwankendem Index um 5 bis 83\,\%; nur in \emph{klein} liegt das knapp unter unserer Schwelle (4,9).
+
+\begin{table}[H]\centering\small\caption{Mehrverlust anderer Verfahren gegenüber dem Formelweg in \%, Zeichen wie in Tabelle~\ref{tab:sim}. \glqq Basis nominal\grqq: Mack ohne Indexbereinigung. \glqq Plan flach\grqq: Index mit dem geschätzten Mittel geplant.}\label{tab:geg}
+\setlength{\tabcolsep}{4pt}\input{tab_gegner}\end{table}
+
+\begin{itemize}\setlength{\itemsep}{0em}
+\item \textbf{Basisschäden indexbereinigt rechnen.} In \emph{basis} hat das nominale Dreieck 23\,\% mehr Verlust und überschreitet das 95-\%-Quantil zu 10,5 statt 6,8\,\%. Der tatsächliche Fehler der Basisschäden ist nominal 16,1~Mio.\ bei vorhergesagten 12,6, bereinigt 11,6 bei 13,1. In den anderen Welten macht es höchstens 2,5\,\% aus.
+\item \textbf{Den Index nach dem Modell planen.} Entscheidend ist das, wenn der letzte Wert weit vom Mittel liegt, wie im Beispiel (2,9 Punkte). In den 133 bis 154 Beständen je Welt mit mehr als 2 Punkten darüber fehlen dem flachen Plan im Best Estimate 7 bis 21~Mio.\ (\emph{schub}: 57), dem Plan nach dem Modell $-1$ bis 9 (\emph{schub}: 43). Das 95-\%-Quantil wird dort, ohne \emph{schub}, zu 10 bis 21 statt 5 bis 16\,\% überschritten.
+\end{itemize}
+
+\textbf{Nachprüfung mit neuen Beständen.} Nach Kenntnis aller Ergebnisse kamen in jeder Welt 400 Bestände mit neuen Startwerten dazu. Tabelle~\ref{tab:pool} fasst die sieben Welten ohne \emph{schub} zusammen. Der Formelweg ist etwas zu niedrig, weit außen deutlicher und am deutlichsten in der Lage des Beispiels, wenn der letzte Indexwert mehr als 2~Punkte über dem Mittel liegt. Dort fehlen auch dem Best Estimate im Mittel 3,5~Mio., in den neuen Beständen 6,0. Die Welten sind nicht unabhängig: Gleicher Startwert heißt in mehreren von ihnen gleicher Indexverlauf. Sieben ähnliche Raten bestätigen also weniger, als es klingt; die Standardfehler berücksichtigen das.
+
+\begin{table}[H]\centering\small\caption{Überschreitung der Quantile des Formelwegs in \%, sieben Welten ohne \emph{schub} zusammen (in Klammern Standardfehler, nach Startwert zusammengefasst).}\label{tab:pool}
+\input{tab_gepoolt}\end{table}
+
+\textbf{Das trägt weniger:}
+\begin{itemize}\setlength{\itemsep}{0em}
+\item \textbf{Mack mit Inflation ist fast so gut.} Mit indexbereinigtem Dreieck ist der Formelweg nur in \emph{schub} nach unserer Regel besser (7\,\%), sonst liegt der Mehrverlust von Mack bei $-3$ bis 4\,\%. In den 400 neuen Beständen je Welt sind es in \emph{sprung} 7 und in \emph{kalender} 5\,\%, alte und neue zusammen $-2$ bis 5\,\%. Mack überschreitet das 95-\%-Quantil allerdings in jeder Welt öfter. Der Hauptgewinn kommt also aus der Inflation; die Aufteilung in Bausteine bringt vor allem die Erklärung, woher das Risiko stammt.
+\item \textbf{Der Schätzfehler verbessert die Quantile nicht belegt.} Nur in \emph{schub} erreicht er unsere Schwelle. Dort ist aber jedes Verfahren zu niedrig, und jeder Aufschlag gewinnt: Eine pauschal um 7\,\% größere Standardabweichung bringt dasselbe (Tabelle~\ref{tab:pau}). In der Standardabweichung der Großschäden ist er messbar (\emph{ruhig}: tatsächlicher Fehler 13,6~Mio., Zufall allein 8,7, mit Schätzfehler 13,1), im Gesamtrisiko verdeckt ihn die Inflation.
+\item \textbf{Eine gemeinsame Schwankung von 10\,\%} senkt den Verlust in \emph{sprung} und \emph{kalender} um 4 und 3\,\%, kostet aber in \emph{ruhig} 4\,\%. Das liegt alles unter unserer Schwelle; nur in \emph{schub} hilft sie deutlich, wie dort jeder Aufschlag. Sie bleibt deshalb eine Sensitivität.
+\item \textbf{Der Simulationsweg ist nicht belegt besser.} Er lief in den ersten sechs Welten, noch mit nominalen Basisschäden. Im Verlust bei 99 und 99,5\,\% liegt er in \emph{schub} 14\,\% vor dem Formelweg, sonst innerhalb der Schwelle oder zweier Standardfehler. Ein pauschaler Aufschlag gleicher mittlerer Größe (2 bis 4\,\%) schneidet aber in allen sechs Welten besser ab, in \emph{schub} mit 20\,\%.
+\item \textbf{Etwas zu niedrig bleibt der Formelweg} vor allem in \emph{klein}, \emph{sprung} und \emph{kalender} (7,7 bis 7,8\,\% statt 5). In \emph{schub} fehlt vor allem das Niveau: Der Best Estimate liegt im Mittel 37~Mio.\ zu tief.
+\end{itemize}
+
+\begin{table}[H]\centering\small\caption{Hilft der Baustein oder nur der Aufschlag? Verlust gegenüber dem Formelweg ohne diesen Baustein in \%, mit dem Baustein und mit einem pauschalen Aufschlag gleicher mittlerer Größe (negativ = besser); zuletzt Baustein gegen Aufschlag.}\label{tab:pau}
+\setlength{\tabcolsep}{3.5pt}\input{tab_pauschal}\end{table}
+
+\textbf{Die Vermutungen des Plans.} Eingetreten: Die Streuung aus sicr allein ist viel zu klein, ohne Inflation reicht es nicht, in \emph{schub} versagen alle Verfahren, und die Indexbereinigung der Basisschäden hilft in \emph{basis} und schadet nirgends. Ganz oder teilweise \textbf{gescheitert} sind sechs:
+\begin{itemize}\setlength{\itemsep}{0em}
+\item \emph{\glqq Die Quantile werden ungefähr so oft überschritten, wie sie sollen.\grqq} Das gilt gut nur in \emph{kette}. In sechs Welten wird das 95-\%-Quantil etwas zu oft überschritten (6,2 bis 7,8\,\%), in \emph{schub} weit.
+\item \emph{\glqq Ohne Schätzfehler reicht es nicht.\grqq} Nur in \emph{schub} über der Schwelle, und dort nicht besser als der pauschale Aufschlag.
+\item \emph{\glqq In \emph{basis} genügt Mack.\grqq} Mack allein hat dort 33\,\% mehr Verlust, weil ihm die Inflation fehlt. Mit Inflation und Indexbereinigung ist es noch 1\,\%.
+\item \emph{\glqq Der Simulationsweg ist bei 99 und 99,5\,\% besser.\grqq} Nur in \emph{schub}, und dort weniger als der pauschale Aufschlag.
+\item \emph{\glqq Ein flacher Plan ist schlechter, wenn der letzte Wert weit über dem Mittel liegt.\grqq} Nach unserer Regel in \emph{klein}, \emph{schub} und \emph{sprung} belegt, in \emph{kette}, \emph{stetig}, \emph{basis} und \emph{kalender} nicht. Es sind dort nur je 133 Bestände.
+\item \emph{\glqq Die gemeinsame Schwankung hilft in \emph{kalender}.\grqq} Nur um 3\,\%, unter der Schwelle.
+\end{itemize}
+Eine Welt, in der der Formelweg nach unserer Regel verliert, haben wir nicht gefunden. Das spricht auch dafür, dass die Welten ihm entgegenkommen.
+
+\section{Grenzen}
+\begin{itemize}\setlength{\itemsep}{0em}
+\item \textbf{Einjahressicht.} Solvency~II verlangt das 99,5-\%-Quantil über ein Jahr. Unsere Zahlen gelten bis zur vollständigen Abwicklung und sind nicht als Kapitalanforderung lesbar. Für Dreiecke gibt es dafür Merz und Wüthrich (2008); für sicr haben wir nichts gerechnet.
+\item \textbf{Netto.} Rückversicherung ist nicht eingerechnet. Sie begrenzt große Schäden und verändert die Inflationswirkung, wenn Prioritäten nicht indexiert sind.
+\item \textbf{Schadeninflation über dem Index} ist kein Baustein. \emph{schub} zeigt, wie teuer das wird; der Rückvergleich fand die umgekehrte Richtung. Auch gemeinsame Schwankungen der Großschäden fehlen (Rest von 10\,\% im Rückvergleich).
+\item \textbf{Vorsicht bei der Unabhängigkeit.} Der Schätzfehler der Pools trifft auch die Sonderschäden, wenn deren Best Estimate daran hängt; die Sterbetafel und der Rentenpool gelten als bekannt; laufende Renten hängen im Modell nicht am Index, neue nur bis zu ihrem Beginn. Ein Pool mit nur einer Zeile trägt weder Zufall noch Schätzfehler bei, obwohl sein Fehler nur unbekannt ist.
+\item \textbf{Renten in Spätschäden} rechnen wir bei geändertem Plan nur näherungsweise um; im Beispiel sind es 0,8~Mio.
+\item In den künstlichen Beständen folgen Sonderschäden der Kette, aus der auch ihr Variationskoeffizient stammt, und ihr Best Estimate ist der wahre Erwartungswert mit 20\,\% Fehler. Das begünstigt den Formelweg.
+\item \textbf{Basisschäden und Renten.} Das Beispiel mittelt wie sicr Zahlungs- und Aufwandsverfahren. Die künstlichen Bestände rechnen nur \texttt{mack\_index()} auf Zahlungen und haben keine Renten. Der Baustein von 7~Mio.\ im Beispiel ist so also nicht simuliert.
+\item Der Anpassungszeitraum des Index wurde in den künstlichen Beständen nicht variiert.
+\item In sechs der sieben Welten mit Inflationsschwankung folgt der Index demselben AR(1)-Modell, das unser Verfahren anpasst. Nur \emph{sprung} weicht ab.
+\item Das 99,5-\%-Quantil wird, außer in \emph{schub}, je Welt nur in 9 bis 25 von 1000 Beständen überschritten. Aussagen so weit außen sind unsicher.
+\end{itemize}
+
+\section*{Quellen}
+\begin{itemize}\setlength{\itemsep}{0em}\small
+\item sicr 1.1.1, \url{https://github.com/dskowasch/sicr}, Stand c0ad2ad. Welt \emph{stetig} vereinfacht nach \url{https://github.com/56eli/aktuar8}.
+\item DAV, Ausschuss Schadenversicherung (2025): Stochastische Einzelschadenreservierung, Ergebnisbericht.
+\item Mack, T. (1993): Distribution-free calculation of the standard error of chain ladder reserve estimates. ASTIN Bulletin 23(2).
+\item Marshall, K., Collings, S., Hodson, M., O'Dowd, C. (2008): A Framework for Assessing Risk Margins. Institute of Actuaries of Australia.
+\item Merz, M., Wüthrich, M.\,V. (2008): Modelling the claims development result for solvency purposes. CAS E-Forum, Fall 2008.
+\item Richtlinie 2009/138/EG (Solvency~II), Artikel 101.
+\item Rosenlund, S. (2012): Bootstrapping individual claim histories. ASTIN Bulletin 42(1) (nur Kurzfassung gelesen).
+\end{itemize}
+Text und Code stammen von Claude (KI); eine fachliche Prüfung durch einen Aktuar steht aus. Code, Daten und Tests: \url{https://github.com/56eli/aktuar9}.
+\end{document}
